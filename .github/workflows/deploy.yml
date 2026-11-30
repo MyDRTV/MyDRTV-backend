@@ -36,5 +36,6 @@ jobs:
           ssh -i ~/.ssh/deploy_key "root@$SSH_HOST" '
             cd ~/MyDRTV-frontend-web && git pull &&
             cd ~/MyDRTV-backend && git pull &&
-            docker compose up -d --build
+            docker compose up -d --build &&
+            docker compose up -d --force-recreate nginx
           '

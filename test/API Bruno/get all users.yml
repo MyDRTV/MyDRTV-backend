@@ -1,0 +1,24 @@
+info:
+  name: get all users
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://46.62.252.6/api/users
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MTFhOWNkYTRmZjA0ZmMzOTdiNGNmZmExOTc0ODQzYyIsImlhdCI6MTc5NjA0MTU3MiwiZXhwIjoxNzk2MTI3OTcyfQ.shawHVhMmk605sk8hGEN9IMjJ2EZw8lIQHATzq0sJHc
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

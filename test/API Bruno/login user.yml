@@ -1,0 +1,26 @@
+info:
+  name: login user
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://46.62.252.6/auth/login
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "test@admin.com",
+        "password": "password"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

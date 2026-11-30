@@ -1,0 +1,30 @@
+info:
+  name: post movie
+  type: http
+
+http:
+  method: POST
+  url: http://46.62.252.6/api/movies
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MTFhOWNkYTRmZjA0ZmMzOTdiNGNmZmExOTc0ODQzYyIsImlhdCI6MTc5NjA0MDk4MCwiZXhwIjoxNzk2MTI3MzgwfQ.6Ap_9Zh86-hTCdoiP5MJyRiSScdyH7F4Ubparpyqn58
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "test",
+        "description": "test",
+        "genre": "Thriller",
+        "release_year": 1920,
+        "poster_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/oc2OB2KDmSRDMelKEAA1n4YRQL0.jpg"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

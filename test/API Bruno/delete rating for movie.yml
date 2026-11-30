@@ -1,0 +1,20 @@
+info:
+  name: delete rating for movie
+  type: http
+
+http:
+  method: DELETE
+  url: http://46.62.252.6/api/ratings/c337c6e854b6415d8b47c001f9d38dff
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0OTMxNGFmNDFjNGU0MTBhOTFhZTE4Mzc1NTUxNGNhOCIsImlhdCI6MTc5NjA0MjM3MiwiZXhwIjoxNzk2MTI4NzcyfQ.93_c2vZdphCYff4obCEOwryz1_T1eS67emMF38GN8PY
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

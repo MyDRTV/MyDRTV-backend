@@ -1,0 +1,20 @@
+info:
+  name: get user role by id
+  type: http
+
+http:
+  method: GET
+  url: http://46.62.252.6/api/users/a9a1269306ff4773a2b49b4f178bb18d/role
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5OWNlYzY4ODdkODY0OTA1YmZhZWI3MGViZTJlNjQxMyIsImlhdCI6MTc5NjAzNTkzMCwiZXhwIjoxNzk2MTIyMzMwfQ.FrDFMF6JbXnWjtYT0EvqETcG_Ys1lQsXUNkaAK_ZyWc
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

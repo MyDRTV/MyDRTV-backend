@@ -1,0 +1,20 @@
+info:
+  name: delete movie by id
+  type: http
+
+http:
+  method: DELETE
+  url: http://46.62.252.6/api/movies/7c67e8b0983244ef81473bc01e816673
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MTFhOWNkYTRmZjA0ZmMzOTdiNGNmZmExOTc0ODQzYyIsImlhdCI6MTc5NjA0MDk4MCwiZXhwIjoxNzk2MTI3MzgwfQ.6Ap_9Zh86-hTCdoiP5MJyRiSScdyH7F4Ubparpyqn58
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

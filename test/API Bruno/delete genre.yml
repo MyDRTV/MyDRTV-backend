@@ -1,0 +1,20 @@
+info:
+  name: delete genre
+  type: http
+
+http:
+  method: DELETE
+  url: http://46.62.252.6/api/genres/d308667d32fb4af282b14c9b492bafdd
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MTFhOWNkYTRmZjA0ZmMzOTdiNGNmZmExOTc0ODQzYyIsImlhdCI6MTc5NjA0MTY4MywiZXhwIjoxNzk2MTI4MDgzfQ.Ed3l6kpiqEQIR7Vu6-Urw80pFILKtOEt_XWlsACqJTU
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -3,6 +3,7 @@ import { WatchlistService } from './watchlist.service';
 import { CreateWatchlist } from './dto/create-watchlist.dto';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/role.decorator';
+import { MovieIdDto } from '../movies/dto/movie-id.dto';
 
 @Controller('/watchlist')
 @UseGuards(RolesGuard)
@@ -38,16 +39,15 @@ export class WatchlistController {
 
 
   // ------------------ Delete movie from watchlist ------------------//
-
   @Delete(':id')
   @Roles('user')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
-    @Param('id') watchlistPk: string,
+    @Param() params: MovieIdDto,
     @Req() request: { user: { sub: string } },
   ): Promise<void> {
     const userPk = request.user.sub;
 
-    await this.watchlistService.deleteMovieFromWatchlist(watchlistPk, userPk);
+    await this.watchlistService.deleteMovieFromWatchlist(userPk, params.id);
   }
 }
