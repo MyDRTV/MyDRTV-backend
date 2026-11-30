@@ -2,6 +2,8 @@
 
 PostgreSQL er vores primære database. MongoDB og Neo4j er alternative designs.
 
+shift + cmd + v = viser diagrammerne
+
 ## 1. PostgreSQL (ERD)
 
 ```mermaid
