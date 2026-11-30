@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Delete,
-  Post,
-  UseGuards,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import {Body, Controller, Get, Param, Patch, Delete, Post, UseGuards, HttpCode, HttpStatus,} from '@nestjs/common';
 import { MoviesService } from './movies.service';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/role.decorator';

@@ -5,7 +5,7 @@ export class CreateUser {
   @IsNotEmpty({ message: 'Bruger skal have et id' })
   @Min(32)
   @Max(32)
-  id: string
+  id: string;
 
   @IsString()
   @Max(50, { message: 'Navn må max være 50 karakterer' })

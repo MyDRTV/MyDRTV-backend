@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, HttpCode, HttpStatus, Delete, Param } from '@nestjs/common';
 
 import { GenresService } from './genres.service';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -25,5 +25,13 @@ export class GenresController {
   @HttpCode(HttpStatus.CREATED)
   create(@Body() dto: CreateGenre) {
     return this.genresService.create(dto);
+  }
+
+  //------------------ DELETE genre by ID ------------------//
+  @Delete(':id')
+  @Roles('admin')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string) {
+    return this.genresService.remove(id);
   }
 }

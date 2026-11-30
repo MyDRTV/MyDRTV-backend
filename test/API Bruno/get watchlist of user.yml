@@ -1,0 +1,20 @@
+info:
+  name: get watchlist of user
+  type: http
+
+http:
+  method: GET
+  url: http://46.62.252.6/api/watchlist
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkNzhiYWRkNzM0OWM0Y2YwYWZkOGE1MWZlYjBjZmVhMSIsImlhdCI6MTc5NjA0MDI0MSwiZXhwIjoxNzk2MTI2NjQxfQ.5c2Vks0gjnbYYFD52qDCBte6kqOBNLNCbQTA_MPWTiM
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
