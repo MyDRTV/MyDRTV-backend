@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Movie } from './entity/movie.entity';
@@ -138,25 +138,49 @@ export class MoviesService {
 
   // ------------------ SEARCH movie by title ------------------//
 
-  async searchByTitle(title: string): Promise<MovieWithAverageRating[]> {
-    const movies = await this.moviesRepository.find({
-      where: {
-        movie_title: title,
-      },
-      order: {
-        movie_title: 'ASC',
-      },
-      relations: {
-        genres: true,
-      },
-    });
+async searchByTitle(title: string): Promise<MovieWithAverageRating[]> {
+  const searchTerm = title.trim();
 
-    if (movies.length === 0) {
-      throw new NotFoundException('Ingen film fundet med denne titel');
-    }
-
-    return this.withAverageRatings(movies);
+  if (!searchTerm) {
+    throw new BadRequestException('Søgefeltet må ikke være tomt');
   }
+
+  // Use ILIKE for case-insensitive search and pg_trgm extension i pgadmin
+  const movies = await this.moviesRepository
+
+    // createQueryBuilder gør så vi kan bruge pg_trgm extension i pgadmin til at søge efter lignende titler
+    .createQueryBuilder('movie')
+
+    // leftJoinAndSelect('movie.ratings', 'rating') // inkluderer genres i resultatet
+    .leftJoinAndSelect('movie.genres', 'genre')
+
+    // searchTerm så vi kan søge efter film der matcher søgetermen, og fuzzyTerm så vi kan bruge pg_trgm extension til at finde lignende titler
+    .where('movie.movie_title ILIKE :searchTerm', {
+      searchTerm: `%${searchTerm}%`,
+    })
+
+    // threshold på 0.2 gør at vi kun får resultater der ligner søgetermen
+    .orWhere('similarity(movie.movie_title, :fuzzyTerm) > :threshold', {
+      fuzzyTerm: searchTerm,
+      threshold: 0.2,
+    })
+
+    // order by similarity score for better results
+    .orderBy('similarity(movie.movie_title, :orderTerm)', 'DESC')
+
+    // limit the number of results to 20
+    .setParameter('orderTerm', searchTerm)
+    .limit(20)
+    .getMany();
+
+  if (movies.length === 0) {
+    throw new NotFoundException('Ingen film fundet med denne titel');
+  }
+
+  return this.withAverageRatings(movies);
+}
+
+// --------------- GET average rating for movie -----------//
 
   private async withAverageRatings(
     movies: Movie[],
