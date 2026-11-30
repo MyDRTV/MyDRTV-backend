@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { Rating } from '../ratings/entity/rating.entity';
+import { Genre } from '../genres/entity/genre.entity';
 
 type MovieWithAverageRating = Movie & { averageRating: number | null };
 
@@ -17,6 +18,9 @@ export class MoviesService {
 
     @InjectRepository(Rating)
     private readonly ratingRepository: Repository<Rating>,
+
+    @InjectRepository(Genre)
+    private readonly genreRepository: Repository<Genre>,
   ) {}
 
   //------------------ GET all movies ------------------//
@@ -60,12 +64,21 @@ export class MoviesService {
   //------------------ POST new movie by id ------------------//
 
   async create(dto: CreateMovieDto): Promise<Movie> {
+    // Find genren ud fra navnet, så filmen kan kobles til den
+    const genre = await this.genreRepository.findOneBy({
+      genre_name: dto.genre,
+    });
+    if (!genre) {
+      throw new NotFoundException('Genren blev ikke fundet');
+    }
+
     const movie = this.moviesRepository.create({
       movie_pk: randomUUID().replace(/-/g, ''),
       movie_title: dto.title,
       movie_description: dto.description,
       movie_release_year: dto.release_year.toString(),
       movie_poster_url: dto.poster_url,
+      genres: [genre], // Gemmes i junction_movie_genres
     });
 
     return this.moviesRepository.save(movie);
