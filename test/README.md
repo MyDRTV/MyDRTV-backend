@@ -1,17 +1,6 @@
-# E2E-tests med Jest og Supertest
+# E2E-tests med Jest, Supertest og PostgreSQL
 
-Denne mappe indeholder backendens end-to-end-tests. Testene sender HTTP-requests gennem NestJS-appen med Supertest og kontrollerer, at controllers, routing, guards og DTO-validering opfører sig som forventet.
-
-### Test af backend og API
-
-Backendens API er blevet testet med både **Bruno** og automatiserede tests med **Jest og Supertest**.
-
-Bruno er blevet brugt til manuelt at afprøve de eksisterende API-routes med HTTP-requests og kontrollere, at endpoints fungerer sammen med backendens database.
-
-Med Jest og Supertest er der oprettet automatiserede API-tests, som sender requests gennem NestJS-applikationens rigtige controllers. Her anvendes mockdata og mockede services, så testene kan kontrollere blandt andet HTTP-statuskoder, request-validering, JWT-autentificering, rollebaseret adgangskontrol og håndtering af forskellige requests uden at være afhængige af den faktiske database.
-
-Kombinationen giver både en manuel afprøvning af API'ets funktionalitet og automatiserede tests, der kan genkøres ved fremtidige ændringer i backendens kode.
-
+E2E-suiten starter den rigtige NestJS `AppModule` og sender HTTP-requests gennem appens controllers, guards, services og TypeORM til PostgreSQL. Ingen services eller databaseforespørgsler mockes.
 
 ## Kør testene
 
@@ -21,79 +10,34 @@ Fra projektets rod:
 npm run test:e2e
 ```
 
-Kør testene sekventielt, hvilket ofte gør output lettere at læse:
+Jest kører sekventielt mod databasen i `.env.development.local`. I testtilstand bruges `DB_HOST`, hvis den er sat, ellers `127.0.0.1`. Porten vælges fra `DB_PORT`, derefter `DB_PUBLISH_PORT`, ellers `5432`.
 
-```bash
-npm run test:e2e -- --runInBand
-```
+Testen kræver:
 
-Jest skriver blandt andet antal beståede test suites og tests samt eventuelle fejl. En bestået test vises som `PASS`; ved fejl vises den fejlede test og forskellen mellem det forventede og faktiske resultat.
+- `DB_DATABASE` peger på testdatabasen.
+- `E2E_TEST_DB_NAME` er sat til præcis samme databasenavn.
+- Databaseværten er `localhost`, `127.0.0.1` eller `::1`; testen afviser andre værter.
+- Databasens schema er oprettet. TypeORM kører med `synchronize: false`. `src/database/migrations/seeds/seed.sql` beskriver schema og eksempeldata.
+- PostgreSQL har `pg_trgm`-udvidelsen, som filmtitelsøgningen bruger. Seedscriptet opretter den, hvis den mangler.
 
-## Sådan er opsætningen bygget
+## Testdata og oprydning
 
-- `app.e2e-spec.ts` opretter en NestJS-testapp med de rigtige controllers: app, auth, genres, movies, ratings, users og watchlist.
-- `jest-e2e.json` konfigurerer Jest til at finde `*.e2e-spec.ts`-filer og oversætte TypeScript med `ts-jest`.
-- Supertest sender requests direkte til NestJS-testappens HTTP-server. Der startes ikke en separat server, og der kræves ingen port.
-- Appens globale `ValidationPipe` er også slået til i testappen med `transform`, `whitelist` og `forbidNonWhitelisted`, ligesom i `src/main.ts`.
-- Den rigtige `JwtAuthGuard` og `RolesGuard` bruges. JWT-verificeringen er dog erstattet af en test-double, der genkender de faste testtokens `user-token`, `admin-token` og `other-user-token`.
-- Services er mockede. Det betyder, at testene kontrollerer, at controlleren kalder det rigtige service med de rigtige argumenter, men de læser eller ændrer ikke data i PostgreSQL.
+Testen opretter brugere via signup/login og egne film- og genre-fixtures med unikke ID'er. Den ændrer kun roller på sine egne brugere. Efter testen slettes kun de registrerede test-ID'er og tilhørende ratings/watchlist-poster. Den læser eksisterende film/genre-data ikke-destruktivt.
 
-Testene er derfor isolerede fra `.env`, databasen og eksterne services. De verificerer HTTP-kontrakten gennem NestJS-laget, men ikke databaseforespørgsler eller den fulde forretningslogik i services.
-
-## URL-stier i testene
-
-Supertest bruger paths direkte fra NestJS, for eksempel:
-
-```text
-GET /movies
-GET /ratings/:movieId/ratings
-DELETE /watchlist/:movieId
-```
-
-Der står ikke `/api` foran i testene. På den offentlige server tilføjer Nginx `/api`-adressen og fjerner prefixet, inden requesten sendes videre til NestJS. I Bruno bruges derfor for eksempel `http://SERVER-IP/api/movies`, mens e2e-testen kalder `/movies`.
+Brug aldrig produktionsdatabasens credentials i `.env.development.local`. Testens lokale værtskontrol er en ekstra sikkerhed, ikke en erstatning for at kontrollere databaseværdierne.
 
 ## Dækkede endpoints
 
-| Område | Metode og path | Forventet status ved gyldigt kald |
-|---|---|---:|
-| App | `GET /` | 200 |
-| Auth | `POST /auth/signup` | 201 |
-| Auth | `POST /auth/login` | 200 |
-| Genres | `GET /genres` | 200, admin |
-| Genres | `POST /genres` | 201, admin |
-| Genres | `DELETE /genres/:id` | 204, admin |
-| Movies | `GET /movies` | 200, user eller admin |
-| Movies | `GET /movies/:id` | 200, user eller admin |
-| Movies | `GET /movies/filter-by-genre/:genre` | 200, user eller admin |
-| Movies | `GET /movies/search-by-title/:title` | 200, user eller admin |
-| Movies | `POST /movies` | 201, admin |
-| Movies | `PATCH /movies/:id` | 200, admin |
-| Movies | `DELETE /movies/:id` | 204, admin |
-| Ratings | `GET /ratings/:movieId/ratings` | 200, user |
-| Ratings | `POST /ratings/:movieId/ratings` | 201, user |
-| Ratings | `PATCH /ratings/:ratingId` | 200, user |
-| Ratings | `DELETE /ratings/:ratingId` | 204, user |
-| Users | `GET /users` | 200, user eller admin |
-| Users | `GET /users/:id` | 200, user eller admin |
-| Users | `GET /users/:id/role` | 200, user eller admin |
-| Users | `PATCH /users/:id` | 200, egen bruger eller admin |
-| Users | `PATCH /users/:id/password` | 200, egen bruger |
-| Users | `DELETE /users/:id` | 204, user eller admin |
-| Watchlist | `GET /watchlist` | 200, user |
-| Watchlist | `POST /watchlist` | 201, user |
-| Watchlist | `DELETE /watchlist/:movieId` | 204, user |
+| Område | Metode og path |
+|---|---|
+| App | `GET /` |
+| Auth | `POST /auth/signup`, `POST /auth/login` |
+| Genres | `GET /genres`, `POST /genres`, `DELETE /genres/:id` |
+| Movies | `GET /movies`, `GET /movies/:id`, `GET /movies/filter-by-genre/:genre`, `GET /movies/search-by-title/:title`, `POST /movies`, `PATCH /movies/:id`, `DELETE /movies/:id` |
+| Ratings | `GET /ratings/:movieId/ratings`, `POST /ratings/:movieId/ratings`, `PATCH /ratings/:ratingId`, `DELETE /ratings/:ratingId` |
+| Users | `GET /users`, `GET /users/:id`, `GET /users/:id/role`, `PATCH /users/:id`, `PATCH /users/:id/password`, `DELETE /users/:id` |
+| Watchlist | `GET /watchlist`, `POST /watchlist`, `DELETE /watchlist/:movieId` |
 
-Testene kontrollerer også fejlscenarier, blandt andet ugyldige film-id’er og ratings, ugyldige request-bodies, manglende eller ugyldigt bearer-token, forkerte roller samt forsøg på at opdatere en anden brugers profil uden admin-adgang.
+Testene kontrollerer også relevante validerings-, login-, rolle- og ejerskabsscenarier, herunder at en almindelig bruger ikke kan udføre admin-handlinger eller ændre en anden brugers profil.
 
-## Eksempler på test-responses
-
-Services er mockede, så succes-responses bruger faste eksempeldata i stedet for databaseindhold. Blandt andet:
-
-- `GET /` svarer med teksten `Hello World!` og status `200`.
-- `POST /auth/signup` svarer med `{ "message": "Bruger oprettet" }` og status `201`.
-- `POST /auth/login` svarer med `{ "access_token": "test-token" }` og status `200`.
-- Liste-endpoints for genres, movies, ratings, users og watchlist returnerer en tom liste i standardmocken (`[]`).
-- Testenes DELETE-kald forventer status `204` og ingen response-body.
-- Ugyldig input giver status `400`; manglende eller ugyldigt token giver `401`; utilstrækkelig rolle eller adgang giver `403`.
-
-De faste testtokens er kun til den isolerede testapp. De er ikke rigtige JWT-tokens og kan ikke bruges mod den kørende backend.
+Supertest kalder NestJS-stier uden `/api`. Nginx tilføjer `/api` på den offentlige server; fx bruger Bruno `http://SERVER-IP/api/movies`, mens e2e-testen kalder `/movies`.

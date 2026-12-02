@@ -7,6 +7,8 @@
 SET client_encoding TO 'UTF8';
 BEGIN;
 
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
 -- Tabeller oprettes kun, hvis de ikke findes. Eksisterende tabeller ændres ikke.
 CREATE TABLE IF NOT EXISTS users (
   user_pk CHAR(32) PRIMARY KEY CHECK (user_pk ~ '^[0-9a-f]{32}$'),

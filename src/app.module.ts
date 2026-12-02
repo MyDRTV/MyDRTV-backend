@@ -24,6 +24,10 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     WatchlistModule,
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath:
+        process.env.NODE_ENV === 'test'
+          ? '.env.development.local'
+          : '.env',
     }),
 
     // DataSource
@@ -31,17 +35,47 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
       imports: [ConfigModule],
       inject: [ConfigService],
 
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres' as const,
-        host: config.getOrThrow<string>('DB_HOST'),
-        port: Number(config.getOrThrow<string>('DB_PORT')),
-        username: config.getOrThrow<string>('DB_USERNAME'),
-        password: config.get<string>('DB_PASSWORD') ?? '',
-        database: config.getOrThrow<string>('DB_DATABASE'),
+      useFactory: (config: ConfigService) => {
+        const isTest = process.env.NODE_ENV === 'test';
+        const host = isTest
+          ? (config.get<string>('DB_HOST') ?? '127.0.0.1')
+          : config.getOrThrow<string>('DB_HOST');
+        const database = config.getOrThrow<string>('DB_DATABASE');
+        const port = isTest
+          ? Number(
+              config.get<string>('DB_PORT') ??
+                config.get<string>('DB_PUBLISH_PORT') ??
+                '5432',
+            )
+          : Number(config.getOrThrow<string>('DB_PORT'));
 
-        autoLoadEntities: true,
-        synchronize: false,
-      }),
+        if (isTest) {
+          const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
+          const expectedTestDatabase = config.get<string>('E2E_TEST_DB_NAME');
+
+          if (
+            !localHosts.has(host) ||
+            !expectedTestDatabase ||
+            database !== expectedTestDatabase
+          ) {
+            throw new Error(
+              'E2E tests require a local database matching E2E_TEST_DB_NAME in .env.test',
+            );
+          }
+        }
+
+        return {
+          type: 'postgres' as const,
+          host,
+          port,
+          username: config.getOrThrow<string>('DB_USERNAME'),
+          password: config.get<string>('DB_PASSWORD') ?? '',
+          database,
+
+          autoLoadEntities: true,
+          synchronize: false,
+        };
+      },
     }),
   ],
 
