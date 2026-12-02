@@ -1,0 +1,26 @@
+info:
+  name: Dev-signup
+  type: http
+
+http:
+  method: POST
+  url: http://localhost:8080/api/auth/signup
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username":"anarikke",
+        "email":"a@a.dk",
+        "password":"password"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
