@@ -94,7 +94,26 @@ export class UsersController {
   @Delete(':id')
   @Roles('admin', 'user')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteUser(@Param('id') id: string) {
-    return this.UsersService.deleteUser(id);
+  async deleteUser(
+    @Param('id') id: string,
+    @Req() request: { user?: { sub?: string } },
+  ) {
+    const userPk = request.user?.sub;
+
+    if (!userPk) {
+      throw new ForbiddenException('Bruger ikke identificeret');
+    }
+
+    if (userPk !== id) {
+      const role = await this.UsersService.findRoleByUserPk(userPk);
+
+      if (role !== 'admin') {
+        throw new ForbiddenException(
+          'Du har ikke adgang til at slette denne konto',
+        );
+      }
+    }
+
+    await this.UsersService.deleteUser(id);
   }
 }
