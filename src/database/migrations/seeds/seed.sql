@@ -82,8 +82,10 @@ CREATE INDEX IF NOT EXISTS idx_watchlist_movie_fk
 CREATE INDEX IF NOT EXISTS idx_ratings_movie_fk
   ON ratings (movie_fk);
 
--- Der tilføjes ingen indeks til titelsøgning her. Valget afhænger af,
--- om applikationen bruger eksakt match, ILIKE eller fuldtekstsøgning.
+  -- Understøtter titelsøgning med ILIKE og trigramoperatoren %.
+CREATE INDEX IF NOT EXISTS idx_movies_movie_title_trgm
+  ON movies USING GIN (movie_title gin_trgm_ops);
+
 -- IF NOT EXISTS kontrollerer indeksnavnet, ikke tilsvarende indeks.
 
 -- users: 23 rækker (opdigtede brugere)
