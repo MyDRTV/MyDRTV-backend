@@ -84,26 +84,42 @@ export class MoviesService {
     return this.moviesRepository.save(movie);
   }
 
-  //------------------ UPDATE movie by id ------------------//
+//------------------ UPDATE movie by id ------------------//
 
-  async update(moviePk: string, dto: UpdateMovieDto): Promise<Movie> {
-    const movie = await this.findMovieById(moviePk);
-    // Object.assign(movie, dto);
+async update(moviePk: string, dto: UpdateMovieDto): Promise<Movie> {
+  const movie = await this.findMovieById(moviePk);
 
-    if (typeof dto.release_year === 'number') {
-      movie.movie_release_year = dto.release_year.toString();
-    }
-    if (typeof dto.title === 'string') {
-      movie.movie_title = dto.title;
-    }
-    if (typeof dto.description === 'string') {
-      movie.movie_description = dto.description;
-    }
-    if (typeof dto.poster_url === 'string') {
-      movie.movie_poster_url = dto.poster_url;
-    }
-    return this.moviesRepository.save(movie);
+  if (typeof dto.release_year === 'number') {
+    movie.movie_release_year = dto.release_year.toString();
   }
+
+  if (typeof dto.title === 'string') {
+    movie.movie_title = dto.title;
+  }
+
+  if (typeof dto.description === 'string') {
+    movie.movie_description = dto.description;
+  }
+
+  if (typeof dto.poster_url === 'string') {
+    movie.movie_poster_url = dto.poster_url;
+  }
+
+  // Update genre relation
+  if (typeof dto.genre === 'string') {
+    const genre = await this.genreRepository.findOneBy({
+      genre_name: dto.genre,
+    });
+
+    if (!genre) {
+      throw new NotFoundException('Genren blev ikke fundet');
+    }
+
+    movie.genres = [genre];
+  }
+
+  return this.moviesRepository.save(movie);
+}
 
   //------------------ DELETE movie by id ------------------//
 
