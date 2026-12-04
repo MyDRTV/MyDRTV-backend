@@ -16,7 +16,7 @@ Der er tre steder, og hvert sted har én opgave:
  (ingen Docker)             MyDRTV-frontend-web)        offentlig på http://IP
 ```
 
-- **Mac'en** er jeres værksted. I skriver og tester koden her med `npm run start:dev`, som genindlæser automatisk. Docker skal ikke bruges.
+- **Mac'en** er jeres værksted. I skriver og tester koden her med `npm run start:dev`, som genindlæser automatisk. Docker er ikke nødvendigt, men hele systemet kan også køre lokalt i Docker (se *Hele systemet lokalt i Docker*).
 - **GitHub** er det fælles lager for koden. Det, der ligger på `main`, er det, der skal være live.
 - **Hetzner** er udstillingsvinduet. Docker kører fire containere: backend, database, web og nginx. Docker er kun til serveren, så den kan starte det hele ens hver gang.
 
@@ -29,7 +29,7 @@ Alle kan se siden på `http://DIN-IP`, også uden login. SSH-nøgler giver kun a
 3. Commit og push til GitHub.
 4. Når det er på `main`, går det automatisk live på serveren (se *Læg ændringer på serveren*).
 
-Du skal ikke bygge noget eller bruge Docker på din egen Mac.
+Du behøver ikke bygge noget eller bruge Docker på din egen Mac.
 
 ## Kom i gang på din Mac
 
@@ -55,8 +55,11 @@ DB_PORT=5434
 DB_USERNAME=mydrtv_app
 DB_PASSWORD=...
 DB_DATABASE=...
+JWT_SECRET=...
 CORS_ORIGIN=
 ```
+
+`JWT_SECRET` står ikke i `.env.example` endnu, men backenden kræver den. Brug samme værdi som de andre i gruppen.
 
 ### 3. Åbn tunnelen til databasen
 
@@ -85,7 +88,26 @@ npm run start:dev
 Tjek, at det virker:
 
 - http://localhost:3000 viser `Hello World!`
-- http://localhost:3000/movies viser en liste over film
+- http://localhost:3000/movies svarer `401` uden login. Det betyder, at backenden kører, og at login er påkrævet
+
+### Hele systemet lokalt i Docker
+
+Vil du køre backend, database, web og nginx på din Mac med sin egen database (ikke den fælles), bruger du den samme `docker-compose.yml` som serveren med et eget projektnavn og en egen miljøfil. `MyDRTV-frontend-web` skal ligge ved siden af dette repo.
+
+```bash
+docker compose -p mydrtv-dev --env-file .env.development.local up -d --build
+```
+
+`.env.development.local` har de samme variabler som serverens `.env` (se *Opsætning af serveren*) plus `HTTP_PORT=8080`. Siden åbnes på http://localhost:8080. Uden `-p` og `--env-file` fejler compose på manglende `POSTGRES_*`.
+
+Databasen starter tom. Tabeller og app-konto oprettes ikke automatisk endnu, så kør én gang:
+
+```bash
+docker compose -p mydrtv-dev --env-file .env.development.local exec -T db \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < src/database/migrations/seeds/seed.sql
+```
+
+Opret derefter app-kontoen med SQL'en fra *To konti i databasen*, kørt som superbrugeren.
 
 ### Se og ret data med pgAdmin
 
@@ -198,7 +220,7 @@ Tjekkene kører i denne rækkefølge. Fejler ét af dem, får du et rødt kryds,
 
 Kør de tre sidste på din egen Mac, før du pusher, så slipper du for at vente på GitHub.
 
-> Ændringer i websitet (`MyDRTV-frontend-web`) kommer med ved næste push til backenden.
+> `MyDRTV-frontend-web` har sin egen `deploy.yml`: et push til `main` dér lægger også alt ud, men uden tjekkene ovenfor.
 
 ### Opsætning (engangsjob)
 
@@ -234,6 +256,7 @@ Udefra er der kun én indgang: nginx på port 80. Den sender trafikken videre ti
 Browser / Expo-app  →  http://DIN-IP  (port 80)
                           nginx
                           ├─ /api/...  → backend:3000  (/api fjernes: /api/movies → /movies)
+                          ├─ /auth/login, /auth/signup → backend:3000
                           │                └─ db:5432
                           └─ /...      → web:3000  (Next.js)
 ```
@@ -267,9 +290,15 @@ MyDRTV-backend/
 │   ├── ratings/              # Samme opbygning som movies
 │   ├── users/                # Samme opbygning som movies
 │   ├── watchlist/            # Samme opbygning som movies
-│   ├── auth/                 # Login, guards og roller (ikke skrevet endnu)
-│   └── database/             # Data-source og seed (ikke skrevet endnu)
-├── test/                     # End-to-end-tests
+│   ├── auth/                 # Signup, login, JWT, guards og roller
+│   ├── common/password/      # Hashing af passwords med bcrypt
+│   └── database/
+│       ├── data-source.ts    # Tom fil (ikke i brug)
+│       └── migrations/
+│           ├── seeds/seed.sql    # Tabeller, indekser og testdata
+│           ├── scripts/          # Demo-migration af film og genrer til MongoDB og Neo4j
+│           └── diagrammes.md     # Diagrammer: PostgreSQL, MongoDB og Neo4j
+├── test/                     # End-to-end-tests (se test/README.md)
 ├── nginx/default.conf        # nginx' regler: /api til backenden, resten til web
 ├── .github/workflows/deploy.yml  # Automatisk deploy ved push til main
 ├── Dockerfile                # Opskriften på backendens image
@@ -294,7 +323,7 @@ HTTP → MoviesController → MoviesService → Repository<Movie> → PostgreSQL
 
 Nye features laves på samme måde: `nest g resource <navn>`, en entity, og modulet importeres i `AppModule`.
 
-> Et modul virker først, når det står under `imports` i `app.module.ts`. Lige nu er kun `MoviesModule` importeret, så de andre modulers routes svarer ikke endnu.
+> Et modul virker først, når det står under `imports` i `app.module.ts`.
 
 ## Docker på serveren
 
@@ -350,6 +379,7 @@ POSTGRES_PASSWORD=ET-LANGT-TILFÆLDIGT-PASSWORD
 DB_USERNAME=mydrtv_app
 DB_PASSWORD=ET-ANDET-LANGT-PASSWORD
 DB_DATABASE=...
+JWT_SECRET=...
 CORS_ORIGIN=
 ```
 
@@ -366,7 +396,7 @@ docker compose ps
 
 Alle fire skal stå som `running`, og `db` som `healthy`. Backenden kan først logge ind, når app-kontoen er oprettet i trin 6.
 
-**5. Læg data i databasen.** TypeORM opretter ikke tabeller selv (`synchronize` er `false`), så tabeller og data skal ind fra et dump af den fælles database.
+**5. Læg data i databasen.** TypeORM opretter ikke tabeller selv (`synchronize` er `false`). Skal databasen starte forfra, kør `src/database/migrations/seeds/seed.sql` som vist under *Hele systemet lokalt i Docker* (uden `-p` og `--env-file`). Skal de eksisterende data med, flyt et dump af den fælles database:
 
 På **den gamle server**, mens den stadig kører:
 
@@ -412,7 +442,7 @@ npm run start:dev    # udvikling, genindlæser automatisk
 npm run lint         # find fejl i koden (oxlint)
 npm run format       # ret formateringen (prettier)
 npm run test         # unit-tests
-npm run test:e2e     # end-to-end-tests
+npm run test:e2e     # end-to-end-tests mod en lokal testdatabase (se test/README.md)
 ```
 
 På serveren, i `~/MyDRTV-backend`:
@@ -441,7 +471,21 @@ På serveren ser du fejlene med `docker compose logs backend`.
 
 ## Endpoints
 
-| Metode | Route | Beskrivelse |
+Alle routes undtagen `GET /`, signup og login kræver et JWT fra login (`Authorization: Bearer ...`). På serveren står `/api` foran, fx `/api/movies`.
+
+| Metode | Route | Roller |
 |---|---|---|
-| `GET` | `/` | Sundhedstjek, returnerer `Hello World!` |
-| `GET` | `/movies` | Alle film, sorteret efter titel |
+| `GET` | `/` | Alle |
+| `POST` | `/auth/signup`, `/auth/login` | Alle |
+| `GET` | `/movies`, `/movies/:id` | user, admin |
+| `GET` | `/movies/filter-by-genre/:genre`, `/movies/search-by-title/:title` | user, admin |
+| `POST`, `PATCH`, `DELETE` | `/movies`, `/movies/:id` | admin |
+| `GET`, `POST` | `/genres` | admin |
+| `DELETE` | `/genres/:id` | admin |
+| `GET`, `POST` | `/ratings/:movieId/ratings` | user |
+| `PATCH`, `DELETE` | `/ratings/:ratingId` | user (kun egne) |
+| `GET`, `POST` | `/watchlist` | user |
+| `DELETE` | `/watchlist/:movieId` | user |
+| `GET` | `/users`, `/users/:id`, `/users/:id/role` | user, admin |
+| `PATCH` | `/users/:id`, `/users/:id/password` | user, admin (kun egen, medmindre admin) |
+| `DELETE` | `/users/:id` | user, admin (kun egen, medmindre admin) |
