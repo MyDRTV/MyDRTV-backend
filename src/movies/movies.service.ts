@@ -161,30 +161,28 @@ async searchByTitle(title: string): Promise<MovieWithAverageRating[]> {
     throw new BadRequestException('Søgefeltet må ikke være tomt');
   }
 
-  // Use ILIKE for case-insensitive search and pg_trgm extension i pgadmin
+  // Use ILIKE for case-insensitive search og pg_trgm for fuzzy search
   const movies = await this.moviesRepository
 
-    // createQueryBuilder gør så vi kan bruge pg_trgm extension i pgadmin til at søge efter lignende titler
+    // createQueryBuilder gør det muligt at kombinere TypeORM med PostgreSQLs pg_trgm extension
     .createQueryBuilder('movie')
 
-    // leftJoinAndSelect('movie.ratings', 'rating') // inkluderer genres i resultatet
+    // Include genres in the result
     .leftJoinAndSelect('movie.genres', 'genre')
 
-    // searchTerm så vi kan søge efter film der matcher søgetermen, og fuzzyTerm så vi kan bruge pg_trgm extension til at finde lignende titler
-    .where('movie.movie_title ILIKE :searchTerm', {
-      searchTerm: `%${searchTerm}%`,
-    })
+    // ILIKE finder delvise matches, mens % finder lignende titler ved hjælp af trigrammer
+    .where(
+      'movie.movie_title ILIKE :searchTerm OR movie.movie_title % :fuzzyTerm',
+      {
+        searchTerm: `%${searchTerm}%`,
+        fuzzyTerm: searchTerm,
+      },
+    )
 
-    // threshold på 0.2 gør at vi kun får resultater der ligner søgetermen
-    .orWhere('similarity(movie.movie_title, :fuzzyTerm) > :threshold', {
-      fuzzyTerm: searchTerm,
-      threshold: 0.2,
-    })
-
-    // order by similarity score for better results
+    // Order by similarity score for at prioritere de mest relevante resultater
     .orderBy('similarity(movie.movie_title, :orderTerm)', 'DESC')
 
-    // limit the number of results to 20
+    // Limit nummeret af resultater til 20
     .setParameter('orderTerm', searchTerm)
     .limit(20)
     .getMany();
@@ -195,6 +193,7 @@ async searchByTitle(title: string): Promise<MovieWithAverageRating[]> {
 
   return this.withAverageRatings(movies);
 }
+
 
 // --------------- GET average rating for movie -----------//
 
