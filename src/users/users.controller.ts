@@ -24,7 +24,7 @@ export class UsersController {
 
   //------------------ GET all users ------------------//
   @Get()
-  @Roles('admin', 'user')
+  @Roles('admin')
   @HttpCode(HttpStatus.OK)
   findAll() {
     return this.UsersService.findAll();

@@ -92,22 +92,37 @@ Tjek, at det virker:
 
 ### Hele systemet lokalt i Docker
 
-Vil du køre backend, database, web og nginx på din Mac med sin egen database (ikke den fælles), bruger du den samme `docker-compose.yml` som serveren med et eget projektnavn og en egen miljøfil. `MyDRTV-frontend-web` skal ligge ved siden af dette repo.
+Vil du køre backend, database, web og nginx på din Mac med sin egen database (ikke den fælles), bruger du serverens `docker-compose.yml` plus `docker-compose.local.yml`, et eget projektnavn og miljøfilen `.env.development.local`. `MyDRTV-frontend-web` skal ligge ved siden af dette repo.
 
 ```bash
-docker compose -p mydrtv-dev --env-file .env.development.local up -d --build
+docker compose -p mydrtv-dev --env-file .env.development.local \
+  -f docker-compose.yml -f docker-compose.local.yml up -d --build
 ```
 
-`.env.development.local` har de samme variabler som serverens `.env` (se *Opsætning af serveren*) plus `HTTP_PORT=8080`. Siden åbnes på http://localhost:8080. Uden `-p` og `--env-file` fejler compose på manglende `POSTGRES_*`.
+`.env.development.local` er den eneste lokale miljøfil. Docker og e2e-testene læser den begge. Den skal indeholde:
 
-Databasen starter tom. Tabeller og app-konto oprettes ikke automatisk endnu, så kør én gang:
+| Variabel | Bruges til |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD` | Superbrugeren i den lokale database |
+| `DB_USERNAME`, `DB_PASSWORD` | App-kontoen. Skal hedde noget andet end superbrugeren |
+| `DB_DATABASE`, `E2E_TEST_DB_NAME` | Databasens navn, samme værdi i begge |
+| `DB_HOST=127.0.0.1`, `DB_PORT` | E2e-testen fra din Mac. `DB_PORT` er den port, databasen er publiceret på (`DB_PUBLISH_PORT`, standard 5432) |
+| `JWT_SECRET` | Login-tokens |
+| `HTTP_PORT=8080` | Siden åbnes på http://localhost:8080 |
+
+Første gang databasen starter tom, gør `docker-compose.local.yml` to ting automatisk:
+
+1. `seed.sql` opretter tabellerne og eksempeldata.
+2. `docker/init/20-create-app-user.sh` opretter app-kontoen fra `DB_USERNAME` og `DB_PASSWORD` med rettighederne fra *To konti i databasen*.
+
+Det sker kun på en tom database. Har du allerede et lokalt volume, skal du slette det for at starte forfra (al lokal data forsvinder):
 
 ```bash
-docker compose -p mydrtv-dev --env-file .env.development.local exec -T db \
-  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' < src/database/migrations/seeds/seed.sql
+docker compose -p mydrtv-dev --env-file .env.development.local \
+  -f docker-compose.yml -f docker-compose.local.yml down -v
 ```
 
-Opret derefter app-kontoen med SQL'en fra *To konti i databasen*, kørt som superbrugeren.
+Uden `-p` og `--env-file` fejler compose på manglende `POSTGRES_*`.
 
 ### Se og ret data med pgAdmin
 
@@ -216,9 +231,11 @@ Tjekkene kører i denne rækkefølge. Fejler ét af dem, får du et rødt kryds,
 | `npm ci` | Installerer præcis de pakker, der står i `package-lock.json` | Pakker, der mangler i `package.json` |
 | `npm run lint` | Læser koden uden at køre den | Sjusk som ubrugte imports og et glemt `await` |
 | `npm test` | Kører alle tests i filer, der ender på `.spec.ts` | Kode, der kører, men gør noget forkert |
+| `psql ... seed.sql` | Opretter tabellerne i en midlertidig Postgres, som kun findes under kørslen | Fejl i `seed.sql` |
+| `npm run test:e2e` | Sender rigtige HTTP-kald gennem hele backenden til databasen | Fejl i samspillet mellem backend og database |
 | `npm run build` | Oversætter TypeScript til JavaScript | Typefejl og imports af filer, der ikke findes |
 
-Kør de tre sidste på din egen Mac, før du pusher, så slipper du for at vente på GitHub.
+Kør lint, test og build på din egen Mac, før du pusher, så slipper du for at vente på GitHub.
 
 > `MyDRTV-frontend-web` har sin egen `deploy.yml`: et push til `main` dér lægger også alt ud, men uden tjekkene ovenfor.
 

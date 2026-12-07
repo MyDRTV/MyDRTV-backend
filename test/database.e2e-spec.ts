@@ -450,7 +450,9 @@ describe('MyDRTV API (database e2e)', () => {
   });
 
   it('reads, updates and deletes users and enforces ownership', async () => {
-    const users = await asUser(
+    await asUser(request(getApp().getHttpServer()).get('/users')).expect(403);
+
+    const users = await asAdmin(
       request(getApp().getHttpServer()).get('/users'),
     ).expect(200);
     expect(users.body).toEqual(
