@@ -19,8 +19,7 @@ apt install -y git                                        # installér git
 git clone https://github.com/MyDRTV/MyDRTV-backend.git    # hent backend
 git clone https://github.com/MyDRTV/MyDRTV-frontend-web.git   # hent website
 cd MyDRTV-backend
-cp .env.example .env                                      # lav .env
-nano .env                                                 # udfyld .env
+nano .env                                                 # lav og udfyld .env (variablerne står i README)
 docker compose up -d --build                              # byg og start containerne
 docker compose ps                                         # se status
 docker compose logs -f backend                            # se backendens log

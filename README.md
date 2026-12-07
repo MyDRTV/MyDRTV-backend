@@ -43,11 +43,7 @@ npm install
 
 ### 2. Lav din `.env`
 
-```bash
-cp .env.example .env
-```
-
-Udfyld den. Brugernavn og password er app-kontoens (se *To konti i databasen*), og databasenavnet er det samme som på serveren. Spørg i gruppen, og del dem aldrig i git.
+Opret filen `.env` i roden af repoet, og udfyld den. Brugernavn og password er app-kontoens (se *To konti i databasen*), og databasenavnet er det samme som på serveren. Spørg i gruppen, og del dem aldrig i git.
 
 ```env
 DB_HOST=127.0.0.1
@@ -59,7 +55,13 @@ JWT_SECRET=...
 CORS_ORIGIN=
 ```
 
-`JWT_SECRET` står ikke i `.env.example` endnu, men backenden kræver den. Brug samme værdi som de andre i gruppen.
+| Variabel | Bruges til |
+|---|---|
+| `DB_HOST`, `DB_PORT` | Tunnelen til den fælles database |
+| `DB_USERNAME`, `DB_PASSWORD` | App-kontoen, som backenden logger ind med |
+| `DB_DATABASE` | Databasens navn på serveren |
+| `JWT_SECRET` | Login-tokens. Brug samme værdi som de andre i gruppen |
+| `CORS_ORIGIN` | Frontend-adresser, der må kalde backenden (kommasepareret). Tom betyder ingen begrænsning |
 
 ### 3. Åbn tunnelen til databasen
 
@@ -320,7 +322,6 @@ MyDRTV-backend/
 ├── .github/workflows/deploy.yml  # Automatisk deploy ved push til main
 ├── Dockerfile                # Opskriften på backendens image
 ├── docker-compose.yml        # Starter alle fire containere på serveren
-├── .env.example              # Skabelon til .env
 └── package.json
 ```
 
@@ -386,7 +387,6 @@ cd MyDRTV-backend
 **3. Lav serverens `.env`**
 
 ```bash
-cp .env.example .env
 nano .env
 ```
 
