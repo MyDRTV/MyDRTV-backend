@@ -29,7 +29,11 @@ export class WatchlistService {
   findByMovie(moviePk: string): Promise<Watchlist[]> {
     return this.watchlistRepository.find({
       where: { movie_fk: moviePk },
-      relations: { movie: true },
+      relations: {
+        movie: {
+          genres: true,
+        },
+        },
       order: { movie_fk: 'ASC' },
     });
   }
