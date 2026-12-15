@@ -85,6 +85,19 @@ async create(movie: Movie, userId: string, rating: number) {
     });
   }
 
+  // ------------------  FIND ratings by user ------------------//
+  findRatingByUser(moviePk: string, userPk: string) {
+  return this.ratingRepository.findOne({
+    where: {
+      movie: { movie_pk: moviePk },
+      user: { user_pk: userPk },
+    },
+    select: {
+      rating_pk: true,
+      rating: true,
+    },
+  });
+}
 
   //------------------  UPDATE rating ------------------//
 

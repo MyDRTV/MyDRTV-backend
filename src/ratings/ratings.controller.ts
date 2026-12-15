@@ -21,6 +21,17 @@ export class RatingsController {
     return this.ratingsService.findByMovie(moviePk);
   }
 
+  //------------------ GET rating BY user ------------------//
+  
+  @Get(':id/my-rating')
+  @Roles('user')
+  findMyRating(
+    @Param('id') moviePk: string,
+    @Req() request: { user: { sub: string } },
+  ) {
+    return this.ratingsService.findRatingByUser(moviePk, request.user.sub);
+  }
+
   //------------------ POST rating for a movie ------------------//
   @Roles('user')
   @Post(':id/ratings')
