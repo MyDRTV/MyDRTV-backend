@@ -15,13 +15,17 @@ export class WatchlistService {
 
   //------------------ GET watchlist by user ------------------//
 
-  findByUser(userPk: string): Promise<Watchlist[]> {
-    return this.watchlistRepository.find({
-      where: { user_fk: userPk },
-      relations: { movie: true },
-      order: { movie_fk: 'ASC' },
-    });
-  }
+    findByUser(userPk: string): Promise<Watchlist[]> {
+      return this.watchlistRepository.find({
+        where: { user_fk: userPk },
+        relations: {
+          movie: {
+            genres: true,
+          },
+        },
+        order: { movie_fk: "ASC" },
+      });
+    }
 
 
   //------------------ GET watchlist by movie ------------------//
