@@ -25,7 +25,7 @@ export class WatchlistController {
   
   // ------------------ Add movie to watchlist ------------------//
 
-  @Post(':id')
+  @Post()
   @Roles('user')
   @HttpCode(HttpStatus.CREATED)
   addMovie(
