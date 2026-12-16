@@ -29,7 +29,7 @@ export class RolesGuard implements CanActivate {
         const userPk = request.user?.sub;
 
         if (!userPk) {
-            throw new UnauthorizedException('Bruger ikke identificeret');
+            throw new UnauthorizedException('User not identified');
         }
 
         // Hent brugerens rolle fra databasen
@@ -37,7 +37,7 @@ export class RolesGuard implements CanActivate {
 
         // Kontrollér om brugeren har den nødvendige rolle
         if (!roles.includes(user.user_role)) {
-            throw new ForbiddenException('Du har ikke adgang');
+            throw new ForbiddenException('You do not have access');
         }
 
         return true;

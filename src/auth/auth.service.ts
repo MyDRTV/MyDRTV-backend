@@ -32,7 +32,7 @@ export class AuthService {
     });
 
     if (existingEmail) {
-      throw new ConflictException('Email er allerede i brug');
+      throw new ConflictException('Email is already in use');
     }
 
     // Kontrollér om brugernavn allerede eksisterer
@@ -43,7 +43,7 @@ export class AuthService {
     });
 
     if (existingUsername) {
-      throw new ConflictException('Brugernavn er allerede i brug');
+      throw new ConflictException('Username is already in use');
     }
 
     // Hash og salt password
@@ -63,7 +63,7 @@ export class AuthService {
     await this.userRepository.save(user);
 
     return {
-      message: 'Bruger oprettet',
+      message: 'User created',
     };
   }
 
@@ -86,7 +86,7 @@ export class AuthService {
       .getOne();
 
     if (!user) {
-      throw new UnauthorizedException('Forkert email eller adgangskode');
+      throw new UnauthorizedException('Incorrect email or password');
     }
 
     // Sammenlign password med hash i databasen
@@ -96,11 +96,11 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Forkert email eller adgangskode');
+      throw new UnauthorizedException('Incorrect email or password');
     }
 
     return {
-      message: 'Login succesfuldt',
+      message: 'Login successful',
       // sub er det felt, JwtAuthGuard læser bruger-id'et fra
       access_token: await this.jwtService.signAsync({ sub: user.user_pk }),
       user_pk: user.user_pk,

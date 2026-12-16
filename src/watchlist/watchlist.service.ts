@@ -67,7 +67,7 @@ export class WatchlistService {
         error.driverError.code === '23505'
       ) {
         throw new ConflictException(
-          'Filmen er allerede på din watchlist',
+          'The movie is already on your watchlist',
         );
       }
 
@@ -95,7 +95,7 @@ export class WatchlistService {
 
     if (result.affected === 0) {
       throw new NotFoundException(
-        'Filmen blev ikke fundet på din watchlist',
+        'The movie was not found on your watchlist',
       );
     }
   }

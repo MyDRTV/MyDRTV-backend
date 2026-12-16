@@ -31,7 +31,7 @@ export class UsersController {
     const userPk = request.user?.sub;
 
     if (!userPk) {
-      throw new ForbiddenException('Bruger ikke identificeret');
+      throw new ForbiddenException('User not identified');
     }
 
     return this.UsersService.updateUser(id, updateUserDto);
@@ -47,7 +47,7 @@ export class UsersController {
     @Req() request: { user?: { sub?: string } },
   ) {
     if (request.user?.sub !== id) {
-      throw new ForbiddenException('Du kan kun ændre din egen adgangskode');
+      throw new ForbiddenException('You can only change your own password');
     }
 
     return this.UsersService.updatePassword(id, dto.newPassword);
@@ -64,7 +64,7 @@ export class UsersController {
     const userPk = request.user?.sub;
 
     if (!userPk) {
-      throw new ForbiddenException('Bruger ikke identificeret');
+      throw new ForbiddenException('User not identified');
     }
 
     await this.UsersService.deleteUser(id);

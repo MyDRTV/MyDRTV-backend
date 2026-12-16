@@ -28,7 +28,7 @@ async create(movie: Movie, userId: string, rating: number) {
   });
 
   if (!user) {
-    throw new NotFoundException('Brugeren blev ikke fundet');
+    throw new NotFoundException('User not found');
   }
 
   // Kontrollér om brugeren allerede har bedømt filmen
@@ -40,7 +40,7 @@ async create(movie: Movie, userId: string, rating: number) {
   });
 
   if (existingRating) {
-    throw new ConflictException('Du har allerede bedømt denne film');
+    throw new ConflictException('You have already rated this movie');
   }
 
   // Opret rating
@@ -89,7 +89,7 @@ async create(movie: Movie, userId: string, rating: number) {
       .execute();
 
     if (result.affected === 0) {
-      throw new NotFoundException('Ratingen blev ikke fundet');
+      throw new NotFoundException('Rating not found');
     }
 
     return { rating_pk: ratingPk, rating };
@@ -110,7 +110,7 @@ async create(movie: Movie, userId: string, rating: number) {
       .execute();
 
     if (result.affected === 0) {
-      throw new NotFoundException('Ratingen blev ikke fundet');
+      throw new NotFoundException('Rating not found');
     }
   }
 }

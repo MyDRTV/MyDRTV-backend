@@ -11,6 +11,6 @@ export class SignUpDto {
 
   @IsNotEmpty()
   @IsString()
-  @Length(8, 255, { message: 'Adgangskode skal minimum indeholde 8 karakterer' })
+  @Length(8, 255, { message: 'Password must be at least 8 characters' })
   password!: string;
 }

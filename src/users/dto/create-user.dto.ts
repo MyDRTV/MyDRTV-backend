@@ -2,33 +2,33 @@ import {IsNotEmpty, IsString, IsDateString, IsBoolean, Max, Min, IsEmail} from '
 
 export class CreateUser {
   @IsString()
-  @IsNotEmpty({ message: 'Bruger skal have et id' })
+  @IsNotEmpty({ message: 'User must have an ID' })
   @Min(32)
   @Max(32)
   id: string;
 
   @IsString()
-  @Max(50, { message: 'Navn må max være 50 karakterer' })
-  @IsNotEmpty({ message: 'Navn skal være udfyldt' })
+  @Max(50, { message: 'Name must be at most 50 characters' })
+  @IsNotEmpty({ message: 'Name is required' })
   name: string;
 
-  @IsString({ message: 'Skal være gyldig e-mail-adresse' })
+  @IsString({ message: 'Must be a valid email address' })
   @IsEmail()
-  @IsNotEmpty({ message: 'E-mail skal være udfyldt' })
+  @IsNotEmpty({ message: 'Email is required' })
   @Max(255)
   email: string;
 
   @IsString()
-  @Min(8,  {message: 'Adgangskode skal mindst have 8 karakterer' })
+  @Min(8,  {message: 'Password must be at least 8 characters' })
   @Max(255)
-  @IsNotEmpty({ message: 'Adgangskode skal være udfyldt' })
+  @IsNotEmpty({ message: 'Password is required' })
   password: string;
 
   @IsBoolean()
-  @IsNotEmpty({ message: 'Bruger skal have en rolle' })
+  @IsNotEmpty({ message: 'User must have a role' })
   role: boolean;
 
   @IsDateString()
-  @IsNotEmpty({ message: 'Bruger skal have et tidspunkt for oprettelse' })
+  @IsNotEmpty({ message: 'User must have a creation time' })
   created_at: number;
 }

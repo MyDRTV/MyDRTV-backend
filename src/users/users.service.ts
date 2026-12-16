@@ -22,7 +22,7 @@ export class UsersService {
         });
 
         if (!user) {
-            throw new NotFoundException('Bruger blev ikke fundet');
+            throw new NotFoundException('User not found');
         }
 
         return user;
@@ -51,7 +51,7 @@ export class UsersService {
         await this.userRepository.update({ user_pk: userId }, updateData);
 
         return {
-            message: 'Bruger opdateret succesfuldt',
+            message: 'User updated successfully',
         };
     }
 
@@ -69,13 +69,13 @@ export class UsersService {
             { user_password: hashedPassword }
         );
 
-        return { message: 'Password opdateret succesfuldt'};
+        return { message: 'Password updated successfully'};
     }
 
     //------------------ Slet bruger ------------------//
     async deleteUser(userId: string) {
         await this.findByUserPk(userId);
         await this.userRepository.delete({ user_pk: userId });
-        return { message: 'Bruger slettet succesfuldt' };
+        return { message: 'User deleted successfully' };
     }
 }

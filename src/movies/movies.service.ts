@@ -108,7 +108,7 @@ export class MoviesService {
     });
 
     if (!movie) {
-      throw new NotFoundException('Filmen blev ikke fundet');
+      throw new NotFoundException('Movie not found');
     }
 
     return movie;
@@ -122,7 +122,7 @@ export class MoviesService {
     });
 
     if (!genre) {
-      throw new NotFoundException('Genren blev ikke fundet');
+      throw new NotFoundException('Genre not found');
     }
 
     const movie = this.moviesRepository.create({
@@ -167,7 +167,7 @@ export class MoviesService {
       });
 
       if (!genre) {
-        throw new NotFoundException('Genren blev ikke fundet');
+        throw new NotFoundException('Genre not found');
       }
 
       movie.genres = [genre];
@@ -213,7 +213,7 @@ export class MoviesService {
 
     if (total === 0) {
       throw new NotFoundException(
-        'Ingen film fundet med denne genre',
+        'No movies found with this genre',
       );
     }
 
@@ -234,7 +234,7 @@ export class MoviesService {
 
     if (!searchTerm) {
       throw new BadRequestException(
-        'Søgefeltet må ikke være tomt',
+        'The search field must not be empty',
       );
     }
 
@@ -259,7 +259,7 @@ export class MoviesService {
 
     if (movies.length === 0) {
       throw new NotFoundException(
-        'Ingen film fundet med denne titel',
+        'No movies found with this title',
       );
     }
 

@@ -34,7 +34,7 @@ export class JwtAuthGuard implements CanActivate {
 
       // throw exception if no token is provided (bruger er ikke logget ind)
     if (!token) {
-      throw new UnauthorizedException('Du skal være logget ind');
+      throw new UnauthorizedException('You must be logged in');
     }
 
     let payload: { sub?: string };
@@ -43,12 +43,12 @@ export class JwtAuthGuard implements CanActivate {
     try {
       payload = await this.jwtService.verifyAsync<{ sub?: string }>(token);
     } catch {
-      throw new UnauthorizedException('Dit token er ugyldigt eller udløbet');
+      throw new UnauthorizedException('Your token is invalid or has expired');
     }
 
     // throw exception hvis token ikke indeholder user id
     if (typeof payload?.sub !== 'string' || !payload.sub) {
-      throw new UnauthorizedException('Tokenet mangler et bruger-id');
+      throw new UnauthorizedException('The token is missing a user ID');
     }
 
     // tilføj bruger-id til request objektet, så det kan bruges i controlleren

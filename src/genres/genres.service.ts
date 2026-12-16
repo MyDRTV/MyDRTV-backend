@@ -41,7 +41,7 @@ export class GenresService {
   });
 
   if (!genre) {
-    throw new NotFoundException('Genren blev ikke fundet');
+    throw new NotFoundException('Genre not found');
   }
 
   await this.genreRepository.remove(genre);

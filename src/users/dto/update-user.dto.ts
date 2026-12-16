@@ -4,20 +4,20 @@ export class UpdateUser {
 
     @IsOptional()
     @IsString()
-    @MaxLength(50, {message: 'Navn må max være 50 karakterer'})
-    @IsNotEmpty({message: 'Navn skal være udfyldt'})
+    @MaxLength(50, {message: 'Name must be at most 50 characters'})
+    @IsNotEmpty({message: 'Name is required'})
     name?: string;
 
     @IsOptional()
-    @IsEmail({}, {message: 'Skal være en gyldig e-mail-adresse'})
+    @IsEmail({}, {message: 'Must be a valid email address'})
     @MaxLength(255)
-    @IsNotEmpty({ message: 'E-mail skal være udfyldt'})
+    @IsNotEmpty({ message: 'Email is required'})
     email?: string;
 
     @IsOptional()
     @IsString()
-    @MinLength(8, {message: 'Adgangskode skal mindst have 8 karakterer'})
+    @MinLength(8, {message: 'Password must be at least 8 characters'})
     @MaxLength(255)
-    @IsNotEmpty({message: 'Adgangskode skal være udfyldt'})
+    @IsNotEmpty({message: 'Password is required'})
     password?: string;
 }

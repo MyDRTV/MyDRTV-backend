@@ -3,7 +3,7 @@ import { IsString, IsOptional, MaxLength, IsInt } from 'class-validator';
 export class UpdateMovieDto {
   @IsString()
   @IsOptional()
-  @MaxLength(255, { message: 'Titel må max være 255 karakterer' })
+  @MaxLength(255, { message: 'Title must be at most 255 characters' })
   title?: string;
 
   @IsString()
