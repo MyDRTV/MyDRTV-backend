@@ -1,16 +1,21 @@
-import {Body, Controller, Get, Param, Patch, Delete, Post, UseGuards, HttpCode, HttpStatus,} from '@nestjs/common';
+
+import { Body, Controller, Get, Param, Patch, Delete, Post, UseGuards, HttpCode, HttpStatus,} from '@nestjs/common';
 import { MoviesService } from './movies.service';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { MovieIdDto } from './dto/movie-id.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
+
 @Controller('/movies')
 @UseGuards(RolesGuard)
 export class MoviesController {
-  constructor(private readonly moviesService: MoviesService) {}
+  constructor(
+    private readonly moviesService: MoviesService,
+  ) {}
 
-  //------------------ GET all movies ------------------//
+  // ------------------ GET ALL MOVIES ------------------ //
+
   @Get()
   @Roles('user', 'admin')
   @HttpCode(HttpStatus.OK)
@@ -18,7 +23,8 @@ export class MoviesController {
     return this.moviesService.findAll();
   }
 
-  //------------------ GET movie by id ------------------//
+  // ------------------ GET MOVIE BY ID ------------------ //
+
   @Get(':id')
   @Roles('user', 'admin')
   @HttpCode(HttpStatus.OK)
@@ -26,7 +32,8 @@ export class MoviesController {
     return this.moviesService.findOne(params.id);
   }
 
-  //------------------ FILTER movie by genre ------------------//
+  // ------------------ FILTER MOVIES BY GENRE ------------------ //
+
   @Get('filter-by-genre/:genre')
   @Roles('user', 'admin')
   @HttpCode(HttpStatus.OK)
@@ -34,7 +41,8 @@ export class MoviesController {
     return this.moviesService.filterByGenre(genre);
   }
 
-  //------------------ SEARCH movie by title ------------------//
+  // ------------------ SEARCH MOVIES BY TITLE ------------------ //
+
   @Get('search-by-title/:title')
   @Roles('user', 'admin')
   @HttpCode(HttpStatus.OK)
@@ -42,9 +50,10 @@ export class MoviesController {
     return this.moviesService.searchByTitle(title);
   }
 
-  //=========================== ADMIN ROUTES ===========================//
+  // ================= ADMIN ROUTES ================= //
 
-  //------------------ POST new movie ------------------//
+  // ------------------ CREATE MOVIE ------------------ //
+
   @Post()
   @Roles('admin')
   @HttpCode(HttpStatus.CREATED)
@@ -52,15 +61,20 @@ export class MoviesController {
     return this.moviesService.create(dto);
   }
 
-  //------------------ PATCH movie by id ------------------//
+  // ------------------ UPDATE MOVIE ------------------ //
+
   @Patch(':id')
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  update(@Param() params: MovieIdDto, @Body() dto: UpdateMovieDto) {
+  update(
+    @Param() params: MovieIdDto,
+    @Body() dto: UpdateMovieDto,
+  ) {
     return this.moviesService.update(params.id, dto);
   }
 
-  //------------------ DELETE movie by id ------------------//
+  // ------------------ DELETE MOVIE ------------------ //
+
   @Delete(':id')
   @Roles('admin')
   @HttpCode(HttpStatus.NO_CONTENT)

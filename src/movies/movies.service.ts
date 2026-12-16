@@ -1,14 +1,17 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+
+import {Injectable, NotFoundException, BadRequestException,} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Movie } from './entity/movie.entity';
 import { randomUUID } from 'node:crypto';
+import { Movie } from './entity/movie.entity';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { Rating } from '../ratings/entity/rating.entity';
 import { Genre } from '../genres/entity/genre.entity';
 
-type MovieWithAverageRating = Movie & { averageRating: number | null };
+type MovieWithAverageRating = Movie & {
+  averageRating: number | null;
+};
 
 @Injectable()
 export class MoviesService {
@@ -23,7 +26,7 @@ export class MoviesService {
     private readonly genreRepository: Repository<Genre>,
   ) {}
 
-  //------------------ GET all movies ------------------//
+  // ------------------ GET ALL MOVIES ------------------ //
 
   async findAll(): Promise<MovieWithAverageRating[]> {
     const movies = await this.moviesRepository.find({
@@ -34,40 +37,44 @@ export class MoviesService {
         movie_title: 'ASC',
       },
     });
+
     return this.withAverageRatings(movies);
   }
 
-  //------------------ GET movie by id ------------------//
+  // ------------------ GET MOVIE BY ID ------------------ //
 
   async findOne(moviePk: string): Promise<MovieWithAverageRating> {
     const movie = await this.findMovieById(moviePk);
-    const averageRating = await this.ratingRepository.average('rating', {
-      movie: { movie_pk: moviePk },
-    });
 
-    return { ...movie, averageRating };
+    const moviesWithRating = await this.withAverageRatings([movie]);
+
+    return moviesWithRating[0];
   }
 
   async findMovieById(moviePk: string): Promise<Movie> {
     const movie = await this.moviesRepository.findOne({
-      where: { movie_pk: moviePk },
+      where: {
+        movie_pk: moviePk,
+      },
       relations: {
         genres: true,
       },
     });
+
     if (!movie) {
       throw new NotFoundException('Filmen blev ikke fundet');
     }
+
     return movie;
   }
 
-  //------------------ POST new movie by id ------------------//
+  // ------------------ CREATE MOVIE ------------------ //
 
   async create(dto: CreateMovieDto): Promise<Movie> {
-    // Find genren ud fra navnet, så filmen kan kobles til den
     const genre = await this.genreRepository.findOneBy({
       genre_name: dto.genre,
     });
+
     if (!genre) {
       throw new NotFoundException('Genren blev ikke fundet');
     }
@@ -78,59 +85,64 @@ export class MoviesService {
       movie_description: dto.description,
       movie_release_year: dto.release_year.toString(),
       movie_poster_url: dto.poster_url,
-      genres: [genre], // Gemmes i junction_movie_genres
+      genres: [genre],
     });
 
     return this.moviesRepository.save(movie);
   }
 
-//------------------ UPDATE movie by id ------------------//
+  // ------------------ UPDATE MOVIE ------------------ //
 
-async update(moviePk: string, dto: UpdateMovieDto): Promise<Movie> {
-  const movie = await this.findMovieById(moviePk);
+  async update(
+    moviePk: string,
+    dto: UpdateMovieDto,
+  ): Promise<Movie> {
+    const movie = await this.findMovieById(moviePk);
 
-  if (typeof dto.release_year === 'number') {
-    movie.movie_release_year = dto.release_year.toString();
-  }
-
-  if (typeof dto.title === 'string') {
-    movie.movie_title = dto.title;
-  }
-
-  if (typeof dto.description === 'string') {
-    movie.movie_description = dto.description;
-  }
-
-  if (typeof dto.poster_url === 'string') {
-    movie.movie_poster_url = dto.poster_url;
-  }
-
-  // Update genre relation
-  if (typeof dto.genre === 'string') {
-    const genre = await this.genreRepository.findOneBy({
-      genre_name: dto.genre,
-    });
-
-    if (!genre) {
-      throw new NotFoundException('Genren blev ikke fundet');
+    if (typeof dto.release_year === 'number') {
+      movie.movie_release_year = dto.release_year.toString();
     }
 
-    movie.genres = [genre];
+    if (typeof dto.title === 'string') {
+      movie.movie_title = dto.title;
+    }
+
+    if (typeof dto.description === 'string') {
+      movie.movie_description = dto.description;
+    }
+
+    if (typeof dto.poster_url === 'string') {
+      movie.movie_poster_url = dto.poster_url;
+    }
+
+    if (typeof dto.genre === 'string') {
+      const genre = await this.genreRepository.findOneBy({
+        genre_name: dto.genre,
+      });
+
+      if (!genre) {
+        throw new NotFoundException('Genren blev ikke fundet');
+      }
+
+      movie.genres = [genre];
+    }
+
+    return this.moviesRepository.save(movie);
   }
 
-  return this.moviesRepository.save(movie);
-}
-
-  //------------------ DELETE movie by id ------------------//
+  // ------------------ DELETE MOVIE ------------------ //
 
   async remove(moviePk: string): Promise<void> {
     const movie = await this.findMovieById(moviePk);
+
     await this.moviesRepository.remove(movie);
   }
 
-  // ------------------ FILTER movie by genre ------------------//
+  // ------------------ FILTER MOVIES BY GENRE ------------------ //
 
-  async filterByGenre(genre: string): Promise<MovieWithAverageRating[]> {
+  async filterByGenre(
+    genre: string,
+  ): Promise<MovieWithAverageRating[]> {
     const movies = await this.moviesRepository.find({
       where: {
         genres: {
@@ -146,70 +158,79 @@ async update(moviePk: string, dto: UpdateMovieDto): Promise<Movie> {
     });
 
     if (movies.length === 0) {
-      throw new NotFoundException('Ingen film fundet med denne genre');
+      throw new NotFoundException(
+        'Ingen film fundet med denne genre',
+      );
     }
 
     return this.withAverageRatings(movies);
   }
 
-  // ------------------ SEARCH movie by title ------------------//
+  // ------------------ SEARCH MOVIES BY TITLE ------------------ //
 
-async searchByTitle(title: string): Promise<MovieWithAverageRating[]> {
-  const searchTerm = title.trim();
+  async searchByTitle(
+    title: string,
+  ): Promise<MovieWithAverageRating[]> {
+    const searchTerm = title.trim();
 
-  if (!searchTerm) {
-    throw new BadRequestException('Søgefeltet må ikke være tomt');
+    if (!searchTerm) {
+      throw new BadRequestException(
+        'Søgefeltet må ikke være tomt',
+      );
+    }
+
+    const movies = await this.moviesRepository
+      .createQueryBuilder('movie')
+      .leftJoinAndSelect('movie.genres', 'genre')
+      .where(
+        'movie.movie_title ILIKE :searchTerm OR movie.movie_title % :fuzzyTerm',
+        {
+          searchTerm: `%${searchTerm}%`,
+          fuzzyTerm: searchTerm,
+        },
+      )
+      .orderBy(
+        'similarity(movie.movie_title, :orderTerm)',
+        'DESC',
+      )
+      .setParameter('orderTerm', searchTerm)
+      .limit(20)
+      .getMany();
+
+    if (movies.length === 0) {
+      throw new NotFoundException(
+        'Ingen film fundet med denne titel',
+      );
+    }
+
+    return this.withAverageRatings(movies);
   }
 
-  // Use ILIKE for case-insensitive search og pg_trgm for fuzzy search
-  const movies = await this.moviesRepository
-
-    // createQueryBuilder gør det muligt at kombinere TypeORM med PostgreSQLs pg_trgm extension
-    .createQueryBuilder('movie')
-
-    // Include genres in the result
-    .leftJoinAndSelect('movie.genres', 'genre')
-
-    // ILIKE finder delvise matches, mens % finder lignende titler ved hjælp af trigrammer
-    .where(
-      'movie.movie_title ILIKE :searchTerm OR movie.movie_title % :fuzzyTerm',
-      {
-        searchTerm: `%${searchTerm}%`,
-        fuzzyTerm: searchTerm,
-      },
-    )
-
-    // Order by similarity score for at prioritere de mest relevante resultater
-    .orderBy('similarity(movie.movie_title, :orderTerm)', 'DESC')
-
-    // Limit nummeret af resultater til 20
-    .setParameter('orderTerm', searchTerm)
-    .limit(20)
-    .getMany();
-
-  if (movies.length === 0) {
-    throw new NotFoundException('Ingen film fundet med denne titel');
-  }
-
-  return this.withAverageRatings(movies);
-}
-
-
-// --------------- GET average rating for movie -----------//
+  // ------------------ GET AVERAGE RATINGS ------------------ //
 
   private async withAverageRatings(
     movies: Movie[],
   ): Promise<MovieWithAverageRating[]> {
-    if (movies.length === 0) return [];
+    if (movies.length === 0) {
+      return [];
+    }
 
-    const moviePks = movies.map((movie) => movie.movie_pk);
+    const moviePks = movies.map(
+      (movie) => movie.movie_pk,
+    );
+
     const ratings = await this.ratingRepository
       .createQueryBuilder('rating')
       .select('rating.movie', 'moviePk')
       .addSelect('AVG(rating.rating)', 'averageRating')
-      .where('rating.movie = ANY(:moviePks)', { moviePks })
+      .where('rating.movie IN (:...moviePks)', {
+        moviePks,
+      })
       .groupBy('rating.movie')
-      .getRawMany<{ moviePk: string; averageRating: string }>();
+      .getRawMany<{
+        moviePk: string;
+        averageRating: string;
+      }>();
 
     const averages = new Map(
       ratings.map(({ moviePk, averageRating }) => [
@@ -220,7 +241,8 @@ async searchByTitle(title: string): Promise<MovieWithAverageRating[]> {
 
     return movies.map((movie) => ({
       ...movie,
-      averageRating: averages.get(movie.movie_pk) ?? null,
+      averageRating:
+        averages.get(movie.movie_pk) ?? null,
     }));
   }
 }
