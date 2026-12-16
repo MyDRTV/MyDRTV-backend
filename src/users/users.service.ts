@@ -15,15 +15,6 @@ export class UsersService {
         private readonly passwordService: PasswordService,
     ) {}
     
-    //------------------ Find alle brugere ------------------//
-    findAll(): Promise<User[]> {
-        return this.userRepository.find({
-            order: {
-                user_name: 'ASC',
-            },
-        });
-    }
-
     //------------------ Find bruger by id ------------------//
     async findByUserPk(userId: string): Promise<User> {
         const user = await this.userRepository.findOne({
@@ -36,18 +27,6 @@ export class UsersService {
 
         return user;
     }
-
-    //------------------ Find brugerrolle ------------------//
-    async findRoleByUserPk(userPk: string,): Promise<User['user_role'] | undefined> {
-
-        const user = await this.userRepository.findOne({
-            where: { user_pk: userPk },
-            select: { user_role: true },
-        });
-
-        return user?.user_role;
-    }
-
 
     //------------------ Opdater brugeroplysninger ------------------//
     async updateUser(userId: string, updateUserDto: UpdateUser) {

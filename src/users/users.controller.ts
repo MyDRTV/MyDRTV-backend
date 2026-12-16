@@ -1,16 +1,4 @@
-import {
-  Controller,
-  Get,
-  Patch,
-  Delete,
-  UseGuards,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Body,
-  Req,
-  ForbiddenException,
-} from '@nestjs/common';
+import { Controller, Get, Patch, Delete, UseGuards, HttpCode, HttpStatus, Param, Body, Req, ForbiddenException,} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { Roles } from '../auth/decorators/role.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -22,28 +10,12 @@ import { UpdatePasswordDto } from './dto/update-password.dto';
 export class UsersController {
   constructor(private readonly UsersService: UsersService) {}
 
-  //------------------ GET all users ------------------//
-  @Get()
-  @Roles('admin')
-  @HttpCode(HttpStatus.OK)
-  findAll() {
-    return this.UsersService.findAll();
-  }
-
   //------------------ GET user by id ------------------//
   @Get(':id')
   @Roles('admin', 'user')
   @HttpCode(HttpStatus.OK)
   findOne(@Param('id') id: string) {
     return this.UsersService.findByUserPk(id);
-  }
-
-  //------------------ GET user role by id ------------------//
-  @Get(':id/role')
-  @Roles('admin', 'user')
-  @HttpCode(HttpStatus.OK)
-  findRole(@Param('id') id: string) {
-    return this.UsersService.findRoleByUserPk(id);
   }
 
   //------------------  UPDATE user by id ------------------//
@@ -62,15 +34,6 @@ export class UsersController {
       throw new ForbiddenException('Bruger ikke identificeret');
     }
 
-    if (userPk !== id) {
-      const role = await this.UsersService.findRoleByUserPk(userPk);
-
-      if (role !== 'admin') {
-        throw new ForbiddenException(
-          'Du har ikke adgang til at opdatere denne profil',
-        );
-      }
-    }
     return this.UsersService.updateUser(id, updateUserDto);
   }
 
@@ -102,16 +65,6 @@ export class UsersController {
 
     if (!userPk) {
       throw new ForbiddenException('Bruger ikke identificeret');
-    }
-
-    if (userPk !== id) {
-      const role = await this.UsersService.findRoleByUserPk(userPk);
-
-      if (role !== 'admin') {
-        throw new ForbiddenException(
-          'Du har ikke adgang til at slette denne konto',
-        );
-      }
     }
 
     await this.UsersService.deleteUser(id);

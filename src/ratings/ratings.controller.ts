@@ -4,22 +4,12 @@ import { RatingsService } from './ratings.service';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CreateRatingDto } from './dto/create-rating.dto';
-import { InjectRepository } from '@nestjs/typeorm';
 import { MoviesService } from '../movies/movies.service';
 
 @Controller('/ratings')
 @UseGuards(RolesGuard)
 export class RatingsController {
   constructor(private readonly ratingsService: RatingsService, private readonly moviesService: MoviesService) {}
-
-  //------------------ GET ratings for a movie ------------------//
-
-  @Get(':id/ratings')
-  @Roles('user')
-  async findRatings(@Param('id') moviePk: string) {
-    await this.moviesService.findMovieById(moviePk);
-    return this.ratingsService.findByMovie(moviePk);
-  }
 
   //------------------ GET rating BY user ------------------//
   

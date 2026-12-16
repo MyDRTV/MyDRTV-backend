@@ -61,30 +61,6 @@ async create(movie: Movie, userId: string, rating: number) {
   };
 }
 
-
-  //------------------  GET all ratings ------------------//
-
-  findAll(): Promise<Rating[]> {
-    return this.ratingRepository.find({
-      order: {
-        rating: 'ASC',
-      },
-    });
-  }
-
-
-  //------------------  FIND ratings by movie ------------------//
-
-  findByMovie(moviePk: string): Promise<Rating[]> {
-    return this.ratingRepository.find({
-      where: {
-        movie: {
-          movie_pk: moviePk,
-        },
-      },
-    });
-  }
-
   // ------------------  FIND ratings by user ------------------//
   findRatingByUser(moviePk: string, userPk: string) {
   return this.ratingRepository.findOne({

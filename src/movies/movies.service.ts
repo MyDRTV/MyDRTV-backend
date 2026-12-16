@@ -1,5 +1,5 @@
-
-import {Injectable, NotFoundException, BadRequestException,} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException,} from '@nestjs/common';
+import type { MovieWithAverageRating, PaginatedMovies, RatingAverageRow,} from './types/movieTypes';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'node:crypto';
@@ -8,13 +8,11 @@ import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { Rating } from '../ratings/entity/rating.entity';
 import { Genre } from '../genres/entity/genre.entity';
-
-type MovieWithAverageRating = Movie & {
-  averageRating: number | null;
-};
-
 @Injectable()
 export class MoviesService {
+  private readonly DEFAULT_LIMIT = 20;
+  private readonly MAX_LIMIT = 50;
+
   constructor(
     @InjectRepository(Movie)
     private readonly moviesRepository: Repository<Movie>,
@@ -26,19 +24,67 @@ export class MoviesService {
     private readonly genreRepository: Repository<Genre>,
   ) {}
 
+  // ------------------ PAGINATION ------------------ //
+
+  private getPagination(page: number, limit: number) {
+    const safePage = Math.max(1, Math.floor(page || 1));
+
+    const safeLimit = Math.min(
+      Math.max(1, Math.floor(limit || this.DEFAULT_LIMIT)),
+      this.MAX_LIMIT,
+    );
+
+    return {
+      page: safePage,
+      limit: safeLimit,
+      skip: (safePage - 1) * safeLimit,
+    };
+  }
+
+  private async createPaginatedResult(
+    movies: Movie[],
+    total: number,
+    page: number,
+    limit: number,
+  ): Promise<PaginatedMovies> {
+    const moviesWithRatings = await this.withAverageRatings(movies);
+
+    return {
+      data: moviesWithRatings,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
   // ------------------ GET ALL MOVIES ------------------ //
 
-  async findAll(): Promise<MovieWithAverageRating[]> {
-    const movies = await this.moviesRepository.find({
-      relations: {
-        genres: true,
-      },
-      order: {
-        movie_title: 'ASC',
-      },
-    });
+  async findAll(
+    page = 1,
+    limit = 20,
+  ): Promise<PaginatedMovies> {
+    const pagination = this.getPagination(page, limit);
 
-    return this.withAverageRatings(movies);
+    const [movies, total] =
+      await this.moviesRepository.findAndCount({
+        relations: {
+          genres: true,
+        },
+        order: {
+          movie_title: 'ASC',
+          movie_pk: 'ASC',
+        },
+        skip: pagination.skip,
+        take: pagination.limit,
+      });
+
+    return this.createPaginatedResult(
+      movies,
+      total,
+      pagination.page,
+      pagination.limit,
+    );
   }
 
   // ------------------ GET MOVIE BY ID ------------------ //
@@ -142,28 +188,41 @@ export class MoviesService {
 
   async filterByGenre(
     genre: string,
-  ): Promise<MovieWithAverageRating[]> {
-    const movies = await this.moviesRepository.find({
-      where: {
-        genres: {
-          genre_name: genre,
-        },
-      },
-      relations: {
-        genres: true,
-      },
-      order: {
-        movie_title: 'ASC',
-      },
-    });
+    page = 1,
+    limit = 20,
+  ): Promise<PaginatedMovies> {
+    const pagination = this.getPagination(page, limit);
 
-    if (movies.length === 0) {
+    const [movies, total] =
+      await this.moviesRepository.findAndCount({
+        where: {
+          genres: {
+            genre_name: genre,
+          },
+        },
+        relations: {
+          genres: true,
+        },
+        order: {
+          movie_title: 'ASC',
+          movie_pk: 'ASC',
+        },
+        skip: pagination.skip,
+        take: pagination.limit,
+      });
+
+    if (total === 0) {
       throw new NotFoundException(
         'Ingen film fundet med denne genre',
       );
     }
 
-    return this.withAverageRatings(movies);
+    return this.createPaginatedResult(
+      movies,
+      total,
+      pagination.page,
+      pagination.limit,
+    );
   }
 
   // ------------------ SEARCH MOVIES BY TITLE ------------------ //
@@ -193,6 +252,7 @@ export class MoviesService {
         'similarity(movie.movie_title, :orderTerm)',
         'DESC',
       )
+      .addOrderBy('movie.movie_title', 'ASC')
       .setParameter('orderTerm', searchTerm)
       .limit(20)
       .getMany();
@@ -208,7 +268,7 @@ export class MoviesService {
 
   // ------------------ GET AVERAGE RATINGS ------------------ //
 
-  private async withAverageRatings(
+  async withAverageRatings(
     movies: Movie[],
   ): Promise<MovieWithAverageRating[]> {
     if (movies.length === 0) {
@@ -227,10 +287,7 @@ export class MoviesService {
         moviePks,
       })
       .groupBy('rating.movie')
-      .getRawMany<{
-        moviePk: string;
-        averageRating: string;
-      }>();
+      .getRawMany<RatingAverageRow>();
 
     const averages = new Map(
       ratings.map(({ moviePk, averageRating }) => [
@@ -240,7 +297,12 @@ export class MoviesService {
     );
 
     return movies.map((movie) => ({
-      ...movie,
+      movie_pk: movie.movie_pk,
+      movie_title: movie.movie_title,
+      movie_release_year: movie.movie_release_year,
+      movie_description: movie.movie_description,
+      movie_poster_url: movie.movie_poster_url,
+      genres: movie.genres,
       averageRating:
         averages.get(movie.movie_pk) ?? null,
     }));
