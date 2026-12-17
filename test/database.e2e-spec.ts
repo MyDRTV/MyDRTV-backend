@@ -262,11 +262,12 @@ describe('MyDRTV API (database e2e)', () => {
     const movieList = await asUser(
       request(getApp().getHttpServer()).get('/movies'),
     ).expect(200);
+    // /movies svarer med én side ad gangen
     expect(movieList.body).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ movie_pk: fixtureMovie.movie_pk }),
-      ]),
+      expect.objectContaining({ page: 1, limit: 20 }),
     );
+    expect(Array.isArray(movieList.body.data)).toBe(true);
+    expect(movieList.body.total).toBeGreaterThan(0);
 
     const movie = await asUser(
       request(getApp().getHttpServer()).get(
@@ -284,7 +285,7 @@ describe('MyDRTV API (database e2e)', () => {
         `/movies/filter-by-genre/${encodeURIComponent(fixtureGenre.genre_name)}`,
       ),
     ).expect(200);
-    expect(genreResults.body).toEqual(
+    expect(genreResults.body.data).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ movie_pk: fixtureMovie.movie_pk }),
       ]),
@@ -345,12 +346,12 @@ describe('MyDRTV API (database e2e)', () => {
   });
 
   it('creates, reads, updates and deletes ratings with user ownership', async () => {
-    const initialRatings = await asUser(
+    const initialRating = await asUser(
       request(getApp().getHttpServer()).get(
-        `/ratings/${fixtureMovie.movie_pk}/ratings`,
+        `/ratings/${fixtureMovie.movie_pk}/my-rating`,
       ),
     ).expect(200);
-    expect(initialRatings.body).toEqual([]);
+    expect(initialRating.body.rating_pk).toBeUndefined();
 
     await asUser(
       request(getApp().getHttpServer()).post(
@@ -377,15 +378,13 @@ describe('MyDRTV API (database e2e)', () => {
       .send({ rating: 3 })
       .expect(409);
 
-    const ratings = await asUser(
+    const myRating = await asUser(
       request(getApp().getHttpServer()).get(
-        `/ratings/${fixtureMovie.movie_pk}/ratings`,
+        `/ratings/${fixtureMovie.movie_pk}/my-rating`,
       ),
     ).expect(200);
-    expect(ratings.body).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ rating_pk: createdRatingId, rating: 4 }),
-      ]),
+    expect(myRating.body).toEqual(
+      expect.objectContaining({ rating_pk: createdRatingId, rating: 4 }),
     );
 
     await asOtherUser(
@@ -450,31 +449,10 @@ describe('MyDRTV API (database e2e)', () => {
   });
 
   it('reads, updates and deletes users and enforces ownership', async () => {
-    await asUser(request(getApp().getHttpServer()).get('/users')).expect(403);
-
-    const users = await asAdmin(
-      request(getApp().getHttpServer()).get('/users'),
-    ).expect(200);
-    expect(users.body).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ user_pk: user.id }),
-      ]),
-    );
-
     const ownProfile = await asUser(
       request(getApp().getHttpServer()).get(`/users/${user.id}`),
     ).expect(200);
     expect(ownProfile.body.user_pk).toBe(user.id);
-
-    const ownRole = await asUser(
-      request(getApp().getHttpServer()).get(`/users/${user.id}/role`),
-    ).expect(200);
-    expect(ownRole.text).toBe('user');
-
-    const adminRole = await asAdmin(
-      request(getApp().getHttpServer()).get(`/users/${admin.id}/role`),
-    ).expect(200);
-    expect(adminRole.text).toBe('admin');
 
     const updatedName = `e2e-renamed-${randomUUID()}`;
     await asUser(

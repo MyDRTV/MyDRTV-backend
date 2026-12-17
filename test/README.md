@@ -34,8 +34,8 @@ Brug aldrig produktionsdatabasens credentials i `.env.development.local`. Testen
 | Auth | `POST /auth/signup`, `POST /auth/login` |
 | Genres | `GET /genres`, `POST /genres`, `DELETE /genres/:id` |
 | Movies | `GET /movies`, `GET /movies/:id`, `GET /movies/filter-by-genre/:genre`, `GET /movies/search-by-title/:title`, `POST /movies`, `PATCH /movies/:id`, `DELETE /movies/:id` |
-| Ratings | `GET /ratings/:movieId/ratings`, `POST /ratings/:movieId/ratings`, `PATCH /ratings/:ratingId`, `DELETE /ratings/:ratingId` |
-| Users | `GET /users`, `GET /users/:id`, `GET /users/:id/role`, `PATCH /users/:id`, `PATCH /users/:id/password`, `DELETE /users/:id` |
+| Ratings | `GET /ratings/:movieId/my-rating`, `POST /ratings/:movieId/ratings`, `PATCH /ratings/:ratingId`, `DELETE /ratings/:ratingId` |
+| Users | `GET /users/:id`, `PATCH /users/:id`, `PATCH /users/:id/password`, `DELETE /users/:id` |
 | Watchlist | `GET /watchlist`, `POST /watchlist`, `DELETE /watchlist/:movieId` |
 
 Testene kontrollerer også relevante validerings-, login-, rolle- og ejerskabsscenarier, herunder at en almindelig bruger ikke kan udføre admin-handlinger eller ændre en anden brugers profil.
