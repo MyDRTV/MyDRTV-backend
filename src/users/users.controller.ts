@@ -10,6 +10,16 @@ import { UpdatePasswordDto } from './dto/update-password.dto';
 export class UsersController {
   constructor(private readonly UsersService: UsersService) {}
 
+  // Kun ejeren selv eller en admin må ændre eller slette en bruger
+  private async assertOwnerOrAdmin(userPk: string, targetId: string) {
+    if (userPk === targetId) return;
+
+    const currentUser = await this.UsersService.findByUserPk(userPk);
+    if (currentUser.user_role !== 'admin') {
+      throw new ForbiddenException('You do not have access to this user');
+    }
+  }
+
   //------------------ GET user by id ------------------//
   @Get(':id')
   @Roles('admin', 'user')
@@ -33,6 +43,8 @@ export class UsersController {
     if (!userPk) {
       throw new ForbiddenException('User not identified');
     }
+
+    await this.assertOwnerOrAdmin(userPk, id);
 
     return this.UsersService.updateUser(id, updateUserDto);
   }
@@ -66,6 +78,8 @@ export class UsersController {
     if (!userPk) {
       throw new ForbiddenException('User not identified');
     }
+
+    await this.assertOwnerOrAdmin(userPk, id);
 
     await this.UsersService.deleteUser(id);
   }
