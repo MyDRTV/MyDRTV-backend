@@ -216,8 +216,6 @@ Rollen står i kolonnen `user_role`.
 
 **Backend og web:** Et push til `main` starter GitHub Actions (`.github/workflows/deploy.yml`). Backenden kører lint, unit-tests, e2e-tests og build. Fejler et trin, bliver der ikke deployet. Ellers logger workflowet ind på serveren og kører `docker compose up -d --build`. Dataen i databasen bevares.
 
-Sådan er serveren sat op, og sådan driftes den (SSH, Docker, database-backup og deploy-nøgler): se [backend-drift](https://github.com/MyDRTV/MyDRTV-backend/blob/main/docs/backend-drift.md).
-
 **App:** Webversionen kalder en API-rute på Expo-serveren, som sender videre til backenden via `MYDRTV_API_URL`. Den er sat i Expo-projektets `preview`-miljø.
 
 ```bash
