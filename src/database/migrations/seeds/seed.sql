@@ -88,7 +88,7 @@ CREATE INDEX IF NOT EXISTS idx_movies_movie_title_trgm
 
 -- IF NOT EXISTS kontrollerer indeksnavnet, ikke tilsvarende indeks.
 
--- users: 23 rækker (opdigtede brugere)
+-- users: 25 rækker (opdigtede brugere og to demokonti)
 INSERT INTO users (user_pk, user_name, user_email, user_password, user_role, user_created_at) VALUES
   ('a9a1269306ff4773a2b49b4f178bb18d', 'admin', 'admin@example.com', '$2b$12$Q3xN6t2EjX/YVuM2s9yqJOuCKlGMqZxFt4CW9vgxrcUHJlQYFVJIG', 'admin', 1790856000000),
   ('341f79d595fa4c79a9408c11833618c5', 'alma', 'alma@example.com', '$2b$12$cJg4LRCcG6FdJ39v/nu2w..AiAo3fCrmjtsd7DZf.JjWggR6e4X.S', 'admin', 1790856000000),
@@ -112,7 +112,10 @@ INSERT INTO users (user_pk, user_name, user_email, user_password, user_role, use
   ('8a8f9850044f47078e3f678e34b75593', 'maja', 'maja@example.com', '$2b$12$KLjNUpFFODbU7GuvwLSfzOA.pCVLH2sa6v/AtdVzU0I34ius8VKVm', 'user', 1791633600000),
   ('0ccc1930a75067d3076369e5ef41c573', 'sarah', 'sarah@example.com', '$2b$12$Fw3ga3Zg8VLIL1qLko0waOcp1tTU1EccXnWKuxX0KBfQDQiv6XbQa', 'admin', 1791720000000),
   ('01c5f6718325854833386b3e8abfa4d1', 'victor', 'victor@example.com', '$2b$12$BucC95yUB/aFZ8XkiXatBuXJJWP/zbYqs4WfkhLF1aQyWlGfkPooe', 'admin', 1791720000000),
-  ('57c37db7fb4501d1e74eaa1b8f6a2d88', 'emma', 'emma@example.com', '$2b$12$UuvEy1NQDGC6edalWK1dheBDp6q3nFSIfGVEy4D7cE6P5GlJW6ugu', 'user', 1791806400000);
+  ('57c37db7fb4501d1e74eaa1b8f6a2d88', 'emma', 'emma@example.com', '$2b$12$UuvEy1NQDGC6edalWK1dheBDp6q3nFSIfGVEy4D7cE6P5GlJW6ugu', 'user', 1791806400000),
+  -- Demokonti fra README (adgangskode: password)
+  ('611a9cda4ff04fc397b4cffa1974843c', 'Admin', 'admin@mail.com', '$2b$12$vE8X7GU5Ygr2CZA40F60fuTB1FUBAaQSy7ZhWORhGjtbJ/XtFOf0q', 'admin', 1795438399718),
+  ('e942a8d86f2e40d9960118f599c8850b', 'User', 'user@mail.com', '$2b$12$vE8X7GU5Ygr2CZA40F60fuTB1FUBAaQSy7ZhWORhGjtbJ/XtFOf0q', 'user', 1797412679746);
 
 -- movies: 20 rækker
 INSERT INTO movies (movie_pk, movie_title, movie_release_year, movie_description, movie_poster_url) VALUES
