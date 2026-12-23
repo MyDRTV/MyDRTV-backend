@@ -40,9 +40,9 @@ services:
       POSTGRES_DB: ${DB_DATABASE:?Mangler DB_DATABASE i .env}
 
     # Kun bundet til 127.0.0.1 på serveren: databasen kan ikke nås fra internettet,
-    # kun fra serveren selv. Fra jeres Mac'er nås den gennem en SSH-tunnel:
-    #   ssh -N -L 5434:127.0.0.1:5432 root@DIN-IP
-    # og derefter DB_HOST=127.0.0.1 og DB_PORT=5434 i jeres lokale .env.
+    # kun fra serveren selv. Fra Mac'erne nås den gennem en SSH-tunnel:
+    #   ssh -N -L 5434:127.0.0.1:5432 root@DIP-adresse
+    # og derefter DB_HOST=127.0.0.1 og DB_PORT=5434 i de lokale .env.
     ports:
       - '127.0.0.1:${DB_PUBLISH_PORT:-5432}:5432'
 
@@ -51,7 +51,8 @@ services:
       - postgres_data:/var/lib/postgresql
 
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      test:
+        ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -66,17 +67,58 @@ services:
     depends_on:
       - backend
 
-  # Den eneste indgang udefra: sender /api til backenden og resten til web
+  # Expo-webappen i udvikling. Repoet MyDRTV-frontend-app skal ligge ved siden af dette repo.
+  app:
+    build: ../MyDRTV-frontend-app
+    restart: unless-stopped
+    command: ['npx', 'expo', 'start', '--web', '--host', 'lan']
+    environment:
+      # Expo Router API-ruten videresender server-side til backenden inde i Docker.
+      MYDRTV_API_URL: http://backend:3000
+      EXPO_BASE_URL: /app-1
+    volumes:
+      - ../MyDRTV-frontend-app/src:/app/src
+    expose:
+      - '8081'
+    depends_on:
+      - backend
+
+  # Den eneste indgang udefra: sender /api til backenden og webstierne til deres apps.
   nginx:
     image: nginx:1.28-alpine
     restart: unless-stopped
     ports:
       - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx:/etc/nginx/custom:ro
+      - ./nginx/enable-https.sh:/docker-entrypoint.d/40-enable-https.sh:ro
+      - letsencrypt_data:/etc/letsencrypt:ro
+      - acme_webroot:/var/www/certbot:ro
     depends_on:
       - backend
       - web
+      - app
+
+  certbot:
+    image: certbot/certbot:v5.4.0
+    profiles: ['tls']
+    restart: unless-stopped
+    pid: service:nginx
+    depends_on:
+      - nginx
+    entrypoint: ['/bin/sh', '-c']
+    command: >-
+      while true; do
+      certbot renew --webroot --webroot-path /var/www/certbot --deploy-hook 'kill -HUP 1';
+      sleep 12h;
+      done
+    volumes:
+      - letsencrypt_data:/etc/letsencrypt
+      - acme_webroot:/var/www/certbot
 
 volumes:
   postgres_data:
+  letsencrypt_data:
+  acme_webroot:
