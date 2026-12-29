@@ -109,11 +109,12 @@ services:
     depends_on:
       - nginx
     entrypoint: ['/bin/sh', '-c']
-    command: >-
-      while true; do
-      certbot renew --webroot --webroot-path /var/www/certbot --deploy-hook 'kill -HUP 1';
-      sleep 12h;
-      done
+    command:
+      - |
+        while true; do
+          certbot renew --webroot --webroot-path /var/www/certbot --deploy-hook 'kill -HUP 1'
+          sleep 12h
+        done
     volumes:
       - letsencrypt_data:/etc/letsencrypt
       - acme_webroot:/var/www/certbot
