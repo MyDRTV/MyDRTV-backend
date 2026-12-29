@@ -43,8 +43,8 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
         const database = config.getOrThrow<string>('DB_DATABASE');
         const port = isTest
           ? Number(
-              config.get<string>('DB_PORT') ??
-                config.get<string>('DB_PUBLISH_PORT') ??
+              config.get<string>('DB_PUBLISH_PORT') ??
+                config.get<string>('DB_PORT') ??
                 '5432',
             )
           : Number(config.getOrThrow<string>('DB_PORT'));
@@ -59,7 +59,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
             database !== expectedTestDatabase
           ) {
             throw new Error(
-              'E2E tests require a local database matching E2E_TEST_DB_NAME in .env.test',
+              'E2E tests require a local database matching E2E_TEST_DB_NAME',
             );
           }
         }
