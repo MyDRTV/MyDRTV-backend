@@ -52,7 +52,8 @@ DB_USERNAME=mydrtv_app
 DB_PASSWORD=...
 DB_DATABASE=...
 JWT_SECRET=...
-CORS_ORIGIN=
+CORS_ORIGIN=http://46.62.252.6
+AUTH_LOGIN_RATE_LIMIT=10
 ```
 
 | Variabel | Bruges til |
@@ -61,7 +62,8 @@ CORS_ORIGIN=
 | `DB_USERNAME`, `DB_PASSWORD` | App-kontoen, som backenden logger ind med |
 | `DB_DATABASE` | Databasens navn på serveren |
 | `JWT_SECRET` | Login-tokens. Brug samme værdi som de andre i gruppen |
-| `CORS_ORIGIN` | Frontend-adresser, der må kalde backenden (kommasepareret). Tom betyder ingen begrænsning |
+| `CORS_ORIGIN` | Eksakte browser-origins, kommasepareret og uden sti. Tom deaktiverer cross-origin |
+| `AUTH_LOGIN_RATE_LIMIT` | Loginforsøg pr. IP pr. minut (standard: 10) |
 
 ### 3. Åbn tunnelen til databasen
 
@@ -397,7 +399,8 @@ DB_USERNAME=mydrtv_app
 DB_PASSWORD=ET-ANDET-LANGT-PASSWORD
 DB_DATABASE=...
 JWT_SECRET=...
-CORS_ORIGIN=
+CORS_ORIGIN=http://46.62.252.6
+AUTH_LOGIN_RATE_LIMIT=10
 ```
 
 `POSTGRES_USER` og `POSTGRES_PASSWORD` er superbrugeren, som databasen oprettes med første gang. `DB_USERNAME` og `DB_PASSWORD` er app-kontoen, som backenden logger ind med. `DB_HOST` og `DB_PORT` skal ikke stå her, for compose sætter dem selv.

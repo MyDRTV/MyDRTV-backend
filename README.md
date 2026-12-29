@@ -226,12 +226,14 @@ npx eas-cli@latest deploy --environment preview   # --prod giver en fast adresse
 ## 8. Sikkerhed
 
 - **Login:** Adgangskoden sammenlignes med en bcrypt-hash (12 runder), og svaret er et JWT, der udløber efter et døgn. Forkert email og forkert adgangskode giver samme `401`.
-- **Token:** Appen gemmer det i `expo-secure-store`. Websitet og appens webversion gemmer det i en `httpOnly`-cookie.
+- **Token:** Appen gemmer det i `expo-secure-store`. Websitet og appens webversion gemmer det i en `httpOnly`, `SameSite=Lax`-cookie.
 - **Authentication:** `JwtAuthGuard` er global, så alt er lukket, undtagen endpoints med `@Public()` (signup og login).
 - **Authorization:** `RolesGuard` slår rollen op i databasen ved hvert kald. Ret og slet af en bruger kræver, at man er ejeren eller admin. Ratings kan kun ændres af den, der har lavet dem.
 - **Input:** DTO'er valideres med `class-validator`, og ukendte felter afvises, så fx `user_role` ikke kan sendes med. TypeORM bruger parametriserede forespørgsler.
+- **CORS:** Backenden tillader kun origins fra `CORS_ORIGIN`; production-compose har `http://46.62.252.6` som eksplicit standard. Angiv origins uden sti.
+- **Login-rate-limit:** `POST /auth/login` begrænses til 10 forsøg pr. IP pr. minut (`AUTH_LOGIN_RATE_LIMIT`). Begrænsningen bruger backendens in-memory storage og passer til den nuværende single-instance deployment.
 - **Data:** `user_password` hentes aldrig med (`select: false`). Databasen kan kun nås fra serveren, og backenden logger ind med en app-konto uden superbrugerrettigheder. Hemmeligheder ligger i `.env` og ikke i git.
-- **Kendte begrænsninger:** Kun HTTP, ingen HTTPS. Ingen refresh-token. Ingen rate limiting på login.
+- **Kendte begrænsninger:** Kun HTTP, ingen HTTPS. Derfor er `Secure` endnu ikke sat på web-login-cookien; slå det til sammen med HTTPS før login håndteres over et offentligt netværk. Ingen refresh-token.
 
 ## 9. Arbejd videre med AI
 
