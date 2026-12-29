@@ -69,17 +69,13 @@ services:
     depends_on:
       - backend
 
-  # Expo-webappen i udvikling. Repoet MyDRTV-frontend-app skal ligge ved siden af dette repo.
+  # Produktionsbygget Expo-webapp. Repoet MyDRTV-frontend-app skal ligge ved siden af dette repo.
   app:
-    build: ../MyDRTV-frontend-app
+    build:
+      context: ../MyDRTV-frontend-app
     restart: unless-stopped
-    command: ['npx', 'expo', 'start', '--web', '--host', 'lan']
     environment:
-      # Expo Router API-ruten videresender server-side til backenden inde i Docker.
       MYDRTV_API_URL: http://backend:3000
-      EXPO_BASE_URL: /app-1
-    volumes:
-      - ../MyDRTV-frontend-app/src:/app/src
     expose:
       - '8081'
     depends_on:
