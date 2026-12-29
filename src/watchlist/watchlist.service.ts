@@ -41,7 +41,10 @@ export class WatchlistService {
     );
 
     return watchlist.map((entry) => ({
-      ...entry,
+      user_fk: entry.user_fk,
+      movie_fk: entry.movie_fk,
+      user: entry.user,
+      watchlist_added_at: entry.watchlist_added_at,
       movie: ratingsMap.get(entry.movie_fk)!,
     }));
   }
