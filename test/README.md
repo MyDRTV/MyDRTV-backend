@@ -10,21 +10,22 @@ Fra projektets rod:
 npm run test:e2e
 ```
 
-Jest kører sekventielt mod databasen i `.env.development.local`. I testtilstand bruges `DB_HOST`, hvis den er sat, ellers `127.0.0.1`. Porten vælges fra `DB_PORT`, derefter `DB_PUBLISH_PORT`, ellers `5432`.
+Lokalt kobler kommandoen på den eksisterende PostgreSQL-container fra `mydrtv-dev` via `DB_HOST` og `DB_PUBLISH_PORT` i `.env.development.local` (`DB_PUBLISH_PORT` vælges før containerporten `DB_PORT`). Den bruger samme `DB_DATABASE` som den lokale app, så film, genrer og konti er de samme som i Docker-stakken.
 
-Testen kræver:
+CI bruger sin egen midlertidige PostgreSQL-service og kører testene direkte med `npm run test:e2e:ci`.
 
-- `DB_DATABASE` peger på testdatabasen.
-- `E2E_TEST_DB_NAME` er sat til præcis samme databasenavn.
+Testene kræver:
+
+- `E2E_TEST_DB_NAME` er identisk med `DB_DATABASE`.
 - Databaseværten er `localhost`, `127.0.0.1` eller `::1`; testen afviser andre værter.
-- Databasens schema er oprettet. TypeORM kører med `synchronize: false`. `src/database/migrations/seeds/seed.sql` beskriver schema og eksempeldata.
+- Schema og eksempeldata er allerede indlæst i Docker-databasen. TypeORM kører med `synchronize: false`.
 - PostgreSQL har `pg_trgm`-udvidelsen, som filmtitelsøgningen bruger. Seedscriptet opretter den, hvis den mangler.
 
 ## Testdata og oprydning
 
-Testen opretter brugere via signup/login og egne film- og genre-fixtures med unikke ID'er. Den ændrer kun roller på sine egne brugere. Efter testen slettes kun de registrerede test-ID'er og tilhørende ratings/watchlist-poster. Den læser eksisterende film/genre-data ikke-destruktivt.
+Testen opretter brugere via signup/login og egne film- og genre-fixtures med unikke ID'er. Den ændrer kun roller på sine egne brugere. Efter testen slettes kun de registrerede test-ID'er og tilhørende ratings/watchlist-poster. Den læser de eksisterende film- og genredata uden at ændre dem.
 
-Brug aldrig produktionsdatabasens credentials i `.env.development.local`. Testens lokale værtskontrol er en ekstra sikkerhed, ikke en erstatning for at kontrollere databaseværdierne.
+Testens lokale værts- og databasenavnskontrol er ekstra sikkerhed. Kør kun e2e-tests mod den lokale Docker-database, aldrig mod produktion.
 
 ## Dækkede endpoints
 
