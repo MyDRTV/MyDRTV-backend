@@ -1,4 +1,12 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+    Controller,
+    Post,
+    Body,
+    HttpCode,
+    HttpStatus,
+    UseGuards,
+} from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { SignUpDto } from './dto/signup.dto';
 import { LogInDto } from './dto/login.dto';
@@ -23,6 +31,7 @@ export class AuthController {
     // login er post request, da vi sender data (email og password) til serveren for at logge ind.
     @Post('/login')
     @Public()
+    @UseGuards(ThrottlerGuard)
     @HttpCode(HttpStatus.OK)
     login(@Body() logInDto: LogInDto) {
         return this.authService.login(logInDto);

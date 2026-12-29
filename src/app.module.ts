@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -28,6 +29,18 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
         process.env.NODE_ENV === 'test'
           ? '.env.development.local'
           : '.env',
+    }),
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const limit = Number(config.get<string>('AUTH_LOGIN_RATE_LIMIT') ?? '10');
+        if (!Number.isSafeInteger(limit) || limit < 1) {
+          throw new Error('AUTH_LOGIN_RATE_LIMIT must be a positive integer');
+        }
+
+        return { throttlers: [{ ttl: 60_000, limit }] };
+      },
     }),
 
     // DataSource

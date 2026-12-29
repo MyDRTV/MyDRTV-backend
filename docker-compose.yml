@@ -8,13 +8,15 @@ services:
     # Backenden får kun app-kontoen (DB_USERNAME/DB_PASSWORD) fra .env,
     # ikke superbrugeren.
     environment:
+      NODE_ENV: production
       DB_HOST: db
       DB_PORT: 5432
       DB_USERNAME: ${DB_USERNAME:?Mangler DB_USERNAME i .env}
       DB_PASSWORD: ${DB_PASSWORD:?Mangler DB_PASSWORD i .env}
       DB_DATABASE: ${DB_DATABASE:?Mangler DB_DATABASE i .env}
       JWT_SECRET: ${JWT_SECRET:?Mangler JWT_SECRET i .env}
-      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://46.62.252.6}
+      AUTH_LOGIN_RATE_LIMIT: ${AUTH_LOGIN_RATE_LIMIT:-10}
       PORT: 3000
 
     # Kun på 127.0.0.1: udefra nås backenden gennem nginx på /api.
