@@ -5,6 +5,11 @@ name: Test og deploy til Hetzner
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -44,6 +49,7 @@ jobs:
 
   deploy:
     needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy
@@ -55,10 +61,10 @@ jobs:
           echo "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan "$SSH_HOST" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key "root@$SSH_HOST" '
-            cd ~/MyDRTV-frontend-web && git pull &&
-            cd ~/MyDRTV-frontend-app && git pull &&
-            cd ~/MyDRTV-backend && git pull &&
-            docker compose --profile tls up -d --build &&
-            docker compose --profile tls up -d --force-recreate nginx certbot
-          '
+          ssh -i ~/.ssh/deploy_key "root@$SSH_HOST" "
+            cd ~/MyDRTV-backend &&
+            git fetch origin main &&
+            git checkout --detach $GITHUB_SHA &&
+            docker compose --profile tls up -d --build --no-deps backend &&
+            docker compose --profile tls up -d --force-recreate --no-deps nginx certbot
+          "

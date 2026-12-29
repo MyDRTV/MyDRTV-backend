@@ -204,17 +204,17 @@ Rollen står i kolonnen `user_role`.
    | Web | `npm run build` |
    | App | `npx expo lint`, `npx tsc --noEmit`. Installér pakker med `npx expo install <pakke>` |
 
-4. Lav en pull request til `main`. Når den er merget, deployes backend og web automatisk.
+4. Lav en pull request til `main`. Når den er merget, deployer hvert repo sin egen ændring automatisk efter beståede CI-tjek.
 
 ## 7. Deployment
 
 | Del | Hvor |
 |---|---|
 | Backend, PostgreSQL, website og nginx | Docker på en Hetzner-server |
-| Appens webversion | Expo Hosting |
+| Appens webversion | Docker på Hetzner under `/app-1/`; Expo Hosting bruges til preview |
 | Den native app | Ikke udgivet. Køres i Expo Go |
 
-**Backend og web:** Et push til `main` starter GitHub Actions (`.github/workflows/deploy.yml`). Backenden kører lint, unit-tests, e2e-tests og build. Fejler et trin, bliver der ikke deployet. Ellers logger workflowet ind på serveren og kører `docker compose up -d --build`. Dataen i databasen bevares.
+**CI/CD:** Pull requests mod `main` kører kvalitetstjek, og et push til `main` deployer kun efter tjekkene er bestået. Backenden kører lint, unit-tests, database-E2E-tests og build. Web-repoet kører Vitest og Next.js-build. App-repoet kører lint, unit-tests, typecheck og Expo-web-export. Hvert workflow henter den præcise revision, der bestod tjekkene, og bygger kun sin egen Compose-service. Frontendens database-E2E-tests køres lokalt mod Docker-testdatabasen; de indgår ikke i appens GitHub-workflow.
 
 **App:** Webversionen kalder en API-rute på Expo-serveren, som sender videre til backenden via `MYDRTV_API_URL`. Den er sat i Expo-projektets `preview`-miljø.
 
