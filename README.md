@@ -107,7 +107,7 @@ API-adressen må gerne stå i `EXPO_PUBLIC_API_URL`. Adgangskoder og hemmelige n
 ```
                                           Hetzner-server (Docker)
 Mobilapp (Expo Go) ──────────── /api ──┐
-App i browser ─► Expo Hosting ─ /api ──┼─► nginx :80 ─┬─ /api ─► Backend (NestJS) ─► PostgreSQL
+App i browser ─► Hetzner /app-1/ ─ /api ──┼─► nginx :80 ─┬─ /api ─► Backend (NestJS) ─► PostgreSQL
 Admin i browser ─────────────── / ─────┘              └─ /    ─► Website (Next.js) ─► Backend
 ```
 
@@ -269,7 +269,7 @@ Begge er demokonti, som kun er oprettet til afprøvning. Du kan også oprette di
 
 Appen kører i browseren, også på en telefon. Du skal ikke installere noget.
 
-1. Åbn <https://mydrtv-frontend--559gg1tpm1.expo.app>.
+1. Åbn <http://46.62.252.6/app-1/>.
 2. Log ind med demobrugeren, eller tryk **Sign up** og opret din egen.
 3. Under **Movies** kan du søge på titel og filtrere på genre. Tryk på en film for at se beskrivelse og gennemsnitlig rating.
 4. På filmsiden kan du give filmen 1–5 stjerner og gemme den på din watchlist. Du kan ændre eller fjerne din rating igen.
