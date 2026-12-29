@@ -1,5 +1,12 @@
 # Service henterviser til den eksisterende databsecontainer.
 services:
+  app:
+    command: ['npx', 'expo', 'start', '--web', '--host', 'lan']
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ../MyDRTV-frontend-app/src:/app/src
+
   db:
     # gør app.kontoens brugernavn og kode tilgængelig i databsecontaioner.
     environment:
